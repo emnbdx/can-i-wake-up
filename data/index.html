@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0a12" id="theme">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Can I Wake Up</title>
+  <style>
+    :root {
+      --ink: #0c0a12;
+      --card: #17141f;
+      --text: #f7f2ea;
+      --muted: #b7adbe;
+      --line: rgba(247, 242, 234, 0.16);
+      --glow: transparent;
+      --cream: #f7f2ea;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--ink); color: var(--text); }
+    body {
+      min-height: 100vh;
+      font-family: ui-rounded, "Avenir Next", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--glow) 42%, transparent), transparent 58%),
+        var(--ink);
+      padding: max(12px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+    .brand { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .gear {
+      width: 48px; height: 48px; border-radius: 50%; border: 0;
+      background: rgba(247, 242, 234, 0.08); font-size: 22px;
+    }
+    .banner {
+      margin: 8px 0 0; padding: 12px 14px; border-radius: 18px;
+      background: #2a2140; line-height: 1.35;
+    }
+    .hero { text-align: center; padding-top: 4px; }
+    .ring { position: relative; width: min(86vw, 380px); aspect-ratio: 1; margin: 0 auto; }
+    .ring::before {
+      content: ""; position: absolute; inset: 16%; border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, #2a2436, #0c0a12 72%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+    .mark {
+      position: absolute; top: 1%; left: 50%; width: 4px; height: 14px; border-radius: 4px;
+      background: var(--cream); transform: translateX(-50%); z-index: 2;
+    }
+    .led {
+      position: absolute; width: 18px; height: 18px; border-radius: 50%; z-index: 1;
+      background: #2a2433; transform: translate(-50%, -50%);
+    }
+    .led.on { background: var(--c); opacity: var(--o, 1); box-shadow: 0 0 16px var(--c); }
+    .clock {
+      font-size: clamp(64px, 18vw, 92px); line-height: 0.9; letter-spacing: -0.04em;
+      font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -6px;
+    }
+    .now { font-size: clamp(28px, 8vw, 40px); font-weight: 750; margin-top: 6px; min-height: 1.15em; }
+    .sub { color: var(--muted); font-size: 18px; min-height: 1.3em; margin-top: 2px; }
+    .scenes { display: grid; gap: 12px; margin-top: 22px; }
+    .scene {
+      width: 100%; text-align: left; border: 0; border-radius: 28px; padding: 14px;
+      background: color-mix(in srgb, var(--c) 24%, #16131e);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+    .scene.open { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 75%, white), 0 10px 30px rgba(0, 0, 0, 0.18); }
+    .face { display: flex; align-items: center; gap: 14px; width: 100%; background: transparent; border: 0; padding: 0; text-align: left; color: inherit; }
+    .bulb {
+      width: 72px; height: 72px; border-radius: 50%; flex: none;
+      background: radial-gradient(circle at 35% 30%, #fff 0%, var(--c) 42%, color-mix(in srgb, var(--c) 40%, #000) 100%);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--c) 70%, transparent);
+    }
+    .face b { display: block; font-size: 28px; line-height: 1.05; }
+    .face span { display: block; margin-top: 4px; font-size: 18px; opacity: 0.82; }
+    .play { display: grid; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .play p { margin: 0; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .names, .colors, .lights { display: flex; flex-wrap: wrap; gap: 8px; }
+    .names button, .lights button {
+      min-height: 48px; border-radius: 999px; border: 2px solid transparent;
+      background: rgba(0, 0, 0, 0.28); padding: 8px 14px; font-size: 18px;
+    }
+    .names button.on, .lights button.on, .colors button.on { border-color: var(--cream); }
+    .colors button {
+      width: 56px; height: 56px; border-radius: 50%; border: 3px solid transparent; padding: 0;
+    }
+    .colors input[type="color"] {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 3px dashed rgba(247, 242, 234, 0.8);
+      padding: 5px; background: transparent;
+    }
+    .colors input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .colors input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+    .lights { align-items: end; }
+    .lights button { display: grid; justify-items: center; gap: 4px; min-width: 92px; border-radius: 22px; padding: 10px 8px 8px; }
+    .lights i {
+      display: block; border-radius: 50%; background: var(--c);
+      box-shadow: 0 0 16px var(--c);
+    }
+    .lights button[data-level="10"] i { width: 18px; height: 18px; }
+    .lights button[data-level="40"] i { width: 30px; height: 30px; }
+    .lights button[data-level="100"] i { width: 44px; height: 44px; }
+    .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .times label { display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
+    input[type="time"], .namebox, select, dialog input[type="text"] {
+      font-size: 28px; font-weight: 700; background: rgba(0, 0, 0, 0.35);
+      border: 0; border-radius: 18px; padding: 12px; min-height: 64px; width: 100%;
+    }
+    .namebox { font-size: 22px; font-weight: 650; }
+    .quiet {
+      background: transparent; border: 0; color: var(--muted); font-size: 16px;
+      padding: 8px 0; text-align: left; text-decoration: underline;
+    }
+    .add, .save {
+      width: 100%; min-height: 64px; border: 0; border-radius: 24px;
+      font-size: 22px; font-weight: 750;
+    }
+    .add {
+      margin-top: 12px; background: transparent; color: var(--cream);
+      box-shadow: inset 0 0 0 2px rgba(247, 242, 234, 0.28);
+    }
+    .save {
+      position: sticky; bottom: max(12px, env(safe-area-inset-bottom));
+      margin-top: 14px; background: var(--cream); color: #1a1422;
+    }
+    .save:disabled { opacity: 0.45; }
+    .save[hidden], .banner[hidden] { display: none !important; }
+    .error { color: #ffb4a8; font-size: 18px; min-height: 0; margin: 12px 4px 0; }
+    .error:empty { display: none; }
+    dialog {
+      width: min(520px, calc(100% - 24px)); max-height: calc(100vh - 32px); overflow: auto;
+      border: 0; border-radius: 28px; background: #17141f; color: var(--text); padding: 22px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.66); }
+    dialog h2 { font-size: 34px; margin: 0 0 8px; }
+    dialog p, .muted { color: var(--muted); line-height: 1.4; }
+    .field { display: grid; gap: 6px; margin: 12px 0; color: var(--muted); }
+    .rot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rot button, .stack button {
+      min-height: 52px; border-radius: 16px; border: 0; background: rgba(247, 242, 234, 0.08); padding: 12px 14px;
+    }
+    .rot button { width: 64px; font-size: 28px; }
+    .debug-ring { position: relative; width: min(86vw, 340px); aspect-ratio: 1; margin: 8px auto 0; }
+    .debug-ring button {
+      position: absolute; width: 36px; height: 36px; margin: 0; border-radius: 50%;
+      border: 2px solid transparent; transform: translate(-50%, -50%);
+      font-size: 12px; font-weight: 700; padding: 0;
+    }
+    .debug-ring button.on { border-color: var(--cream); }
+    .debug-which { text-align: center; font-size: 28px; font-weight: 750; margin: 8px 0 12px; }
+    .stack { display: grid; gap: 8px; margin-top: 16px; }
+    .stack button { font-size: 18px; text-align: left; }
+    .check { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 8px 0 12px; }
+    .danger { color: #ffb4a8; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">Can I Wake Up</div>
+      <button type="button" class="gear" id="openSettings" aria-label="Réglages">⚙</button>
+    </header>
+    <p class="banner" id="banner" hidden></p>
+    <section class="hero" id="stage">
+      <div class="ring" id="ring"><i class="mark" aria-hidden="true"></i></div>
+      <div class="clock" id="clock">--h--</div>
+      <div class="now" id="periodName"></div>
+      <div class="sub" id="sub"></div>
+    </section>
+    <div class="scenes" id="list"></div>
+    <button type="button" class="add" id="add">＋ Un autre moment</button>
+    <p class="error" id="error" role="alert"></p>
+    <button type="button" class="save" id="save" hidden>On garde</button>
+  </div>
+  <dialog id="settings">
+    <h2>Réglages</h2>
+    <label class="field">Nom de la lampe
+      <input id="setName" maxlength="24" autocomplete="off">
+    </label>
+    <button type="button" class="quiet" id="applyName">Changer le nom</button>
+    <p class="muted">Elle redémarre, et son adresse change.</p>
+    <label class="field">Où on habite
+      <select id="setTz"></select>
+    </label>
+    <p class="muted" id="tzNote"></p>
+    <div class="rot">
+      <button type="button" id="rotL" aria-label="Tourner vers la gauche">−</button>
+      <span id="rotVal">Cran 0</span>
+      <button type="button" id="rotR" aria-label="Tourner vers la droite">+</button>
+    </div>
+    <p class="muted">Une lumière s'allume. Mets-la en haut de l'anneau.</p>
+    <label class="check"><input type="checkbox" id="reversed"> L'anneau tourne dans l'autre sens</label>
+    <div class="stack">
+      <button type="button" id="identify">Faire clignoter</button>
+      <button type="button" id="restore">Revenir à l'exemple</button>
+      <button type="button" id="wifi">Changer de Wi-Fi</button>
+      <p class="muted" id="wifiConfirm" hidden>La lampe ouvrira <span id="apName"></span>. <button type="button" id="wifiGo">Continuer</button></p>
+      <button type="button" class="danger" id="factory">Tout effacer</button>
+      <p class="muted" id="factoryConfirm" hidden>Le Wi-Fi et les moments seront effacés. <button type="button" id="factoryGo">Oui, effacer</button></p>
+      <p class="muted">On peut aussi garder le bouton FLASH appuyé 5 secondes pendant que la lampe tourne. Pas au moment de la brancher.</p>
+      <button type="button" id="openDebug">Debug des LED</button>
+      <button type="button" id="closeSettings">Fermer</button>
+    </div>
+  </dialog>
+  <dialog id="debug">
+    <h2>Debug</h2>
+    <p class="muted">Chaque pastille est une LED. La 0 est en haut, puis dans le sens horaire.</p>
+    <div class="debug-ring" id="debugRing"></div>
+    <p class="debug-which" id="debugWhich">LED 0</p>
+    <div class="colors" id="debugColors"></div>
+    <p class="muted">Sa lumière</p>
+    <div class="lights" id="debugLights"></div>
+    <div class="stack">
+      <button type="button" id="debugClear">Tout éteindre</button>
+      <button type="button" id="debugClose">Fermer</button>
+    </div>
+  </dialog>
+  <script src="engine.js"></script>
+  <script>
+    const DEMO = new URLSearchParams(location.search).has("demo") || location.protocol === "file:";
+    const COLORS = [
+      ["#7C3AED", "Violet"], ["#FF3B30", "Rouge"], ["#FF9500", "Orange"], ["#FFD60A", "Jaune"],
+      ["#30D158", "Vert"], ["#64D2FF", "Bleu"], ["#FF6BB5", "Rose"], ["#F3ECDF", "Blanc"],
+    ];
+    const NAMES = [
+      ["Nuit", "🌙"], ["Réveil", "☀️"], ["Lever", "🍊"], ["Debout", "🌿"], ["Histoire", "📖"], ["Calme", "⭐"],
+    ];
+    const LIGHTS = [[10, "Veilleuse"], [40, "Douce"], [100, "Forte"]];
+    const dots = [];
+    let seq = 1;
+    let settings = null;
+    let periods = [];
+    let savedSig = "";
+    let selected = null;
+    let state = null;
+    let timeAnchor = null;
+    let meta = null;
+    let demoCalibrate = false;
+    let demoIdentifyUntil = 0;
+    let saving = false;
+    let debugOpen = false;
+    let debugIndex = 0;
+    const debugColors = new Array(24).fill("#000000");
+    const debugBrightness = new Array(24).fill(100);
+
+    const clock = document.getElementById("clock");
+    const periodName = document.getElementById("periodName");
+    const sub = document.getElementById("sub");
+    const stage = document.getElementById("stage");
+    const saveButton = document.getElementById("save");
+    const dlg = document.getElementById("settings");
+
+    function setText(el, text) {
+      if (el.textContent !== text) el.textContent = text;
+    }
+
+    function makePeriod(raw) {
+      const color = (raw.color || "#FFFFFF").toUpperCase();
+      const rgb = Wake.parseColor(color) || { r: 255, g: 255, b: 255 };
+      return {
+        id: seq++,
+        name: raw.name || "",
+        start: raw.start,
+        end: raw.end,
+        color: color,
+        brightness: Number(raw.brightness),
+        startMin: Wake.parseHHMM(raw.start),
+        endMin: Wake.parseHHMM(raw.end),
+        r: rgb.r, g: rgb.g, b: rgb.b,
+      };
+    }
+
+    function clipTime(value) {
+      const match = /^(\d{2}:\d{2})/.exec(value || "");
+      return match ? match[1] : (value || "");
+    }
+
+    function syncPeriod(period) {
+      period.start = clipTime(period.start);
+      period.end = clipTime(period.end);
+      period.color = (period.color || "#FFFFFF").toUpperCase();
+      period.startMin = Wake.parseHHMM(period.start);
+      period.endMin = Wake.parseHHMM(period.end);
+      const rgb = Wake.parseColor(period.color);
+      if (rgb) { period.r = rgb.r; period.g = rgb.g; period.b = rgb.b; }
+      period.brightness = Math.max(0, Math.min(100, Number(period.brightness) || 0));
+    }
+
+    function enginePeriods() {
+      return periods.map(function (period) {
+        return {
+          name: period.name, start: period.start, end: period.end, color: period.color,
+          startMin: period.startMin, endMin: period.endMin,
+          r: period.r, g: period.g, b: period.b, brightness: period.brightness,
+        };
+      });
+    }
+
+    function signature(list) {
+      const norm = list.map(function (period) {
+        return {
+          name: (period.name || "").trim(),
+          start: period.start,
+          end: period.end,
+          color: (period.color || "").toUpperCase(),
+          brightness: Number(period.brightness),
+        };
+      }).sort(function (a, b) {
+        return a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.name.localeCompare(b.name);
+      });
+      return JSON.stringify(norm);
+    }
+
+    function currentMs() {
+      if (DEMO) {
+        const now = new Date();
+        return ((now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds()) * 1000 + now.getMilliseconds();
+      }
+      if (!timeAnchor) return 0;
+      let ms = timeAnchor.ms + (performance.now() - timeAnchor.at);
+      ms %= 86400000;
+      if (ms < 0) ms += 86400000;
+      return Math.floor(ms);
+    }
+
+    function kidClock(nowMs) {
+      const ms = Wake.normalizeMs(nowMs);
+      const total = Math.floor(ms / 60000);
+      return Math.floor(total / 60) + "h" + String(total % 60).padStart(2, "0");
+    }
+
+    function kidHour(hhmm) {
+      const minute = Wake.parseHHMM(hhmm);
+      if (minute < 0) return hhmm || "";
+      const hour = Math.floor(minute / 60);
+      const min = minute % 60;
+      return min === 0 ? hour + "h" : hour + "h" + String(min).padStart(2, "0");
+    }
+
+    function remainLabel(min) {
+      if (min < 1) return "bientôt fini";
+      const hour = Math.floor(min / 60);
+      const minute = min % 60;
+      if (hour <= 0) return "encore " + minute + " min";
+      if (minute === 0) return hour === 1 ? "encore 1 heure" : "encore " + hour + " heures";
+      return "encore " + hour + " h " + String(minute).padStart(2, "0");
+    }
+
+    function friendlyError(err) {
+      if (!err) return "";
+      if (err.indexOf("chevauche") >= 0) return err.replace("chevauche", "recouvre");
+      if (err.indexOf("12 plages") >= 0) return "Douze moments, c'est le maximum.";
+      return err;
+    }
+
+    function buildRing() {
+      const ring = document.getElementById("ring");
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement("i");
+        el.className = "led";
+        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 24;
+        el.style.left = (50 + Math.cos(angle) * 42) + "%";
+        el.style.top = (50 + Math.sin(angle) * 42) + "%";
+        ring.appendChild(el);
+        dots.push(el);
+      }
+    }
+
+    function paintOff(el) {
+      el.className = "led";
+      el.style.removeProperty("--c");
+      el.style.removeProperty("--o");
+    }
+
+    function paintOn(el, color, opacity) {
+      el.className = "led on";
+      el.style.setProperty("--c", color);
+      el.style.setProperty("--o", String(opacity));
+    }
+
+    function paintComputed(nowMs) {
+      const result = Wake.frame({
+        periods: enginePeriods(), rotation: settings.rotation, reversed: settings.reversed, nowMs: nowMs, count: 24,
+      });
+      for (let i = 0; i < 24; i++) {
+        if (!result.lit[i]) paintOff(dots[i]);
+        else {
+          const vis = (result.period.brightness / 100) * (result.lit[i] / 1000);
+          paintOn(dots[i], result.period.color, 0.22 + 0.78 * vis);
+        }
+      }
+      return result;
+    }
+
+    function paintHex(leds) {
+      for (let i = 0; i < 24; i++) {
+        const color = (leds && leds[i]) || "#000000";
+        if (color === "#000000") paintOff(dots[i]);
+        else paintOn(dots[i], color, 1);
+      }
+    }
+
+    function paintCalibrate() {
+      const phys = Wake.physicalIndex(0, 24, settings.rotation, settings.reversed);
+      for (let i = 0; i < 24; i++) {
+        if (i === phys) paintOn(dots[i], "#DCC496", 1);
+        else paintOff(dots[i]);
+      }
+    }
+
+    function specialMode() {
+      if (DEMO) return demoCalibrate || performance.now() < demoIdentifyUntil;
+      if (!state || !state.mode) return false;
+      return state.mode !== "clock";
+    }
+
+    function paintReadout(nowMs) {
+      if (DEMO && demoCalibrate) {
+        setText(clock, kidClock(nowMs));
+        setText(periodName, "Le repère");
+        periodName.style.color = "";
+        setText(sub, "Mets la lumière allumée en haut.");
+        return;
+      }
+      if (!DEMO && state && state.mode === "reset") {
+        setText(clock, state.synced ? kidClock(nowMs) : "--");
+        setText(periodName, "On efface");
+        periodName.style.color = "";
+        setText(sub, "Relâche pour annuler.");
+        return;
+      }
+      if (!DEMO && state && state.mode === "calibrate") {
+        setText(clock, state.synced ? kidClock(nowMs) : "--");
+        setText(periodName, "Le repère");
+        periodName.style.color = "";
+        setText(sub, "Mets la lumière allumée en haut.");
+        return;
+      }
+      if (!DEMO && (!state || !state.synced)) {
+        setText(clock, "--");
+        setText(periodName, "Quelle heure ?");
+        periodName.style.color = "";
+        setText(sub, "La lampe cherche l'heure sur le Wi-Fi.");
+        document.getElementById("theme").setAttribute("content", "#0c0a12");
+        return;
+      }
+      const result = Wake.frame({
+        periods: enginePeriods(), rotation: settings.rotation, reversed: settings.reversed, nowMs: nowMs, count: 24,
+      });
+      setText(clock, kidClock(nowMs));
+      if (result.period) {
+        setText(periodName, result.period.name || "Moment");
+        periodName.style.color = result.period.color;
+        setText(sub, remainLabel(Wake.remainingMinutes(result.period.startMin, result.period.endMin, nowMs)));
+        stage.style.setProperty("--glow", result.period.color);
+        document.body.style.setProperty("--glow", result.period.color);
+        document.getElementById("theme").setAttribute("content", result.period.color);
+      } else {
+        const next = Wake.nextPeriod(enginePeriods(), nowMs);
+        setText(periodName, "Elle se repose");
+        periodName.style.color = "";
+        setText(sub, next ? (next.name || "Moment") + " à " + kidHour(next.start) : "Aucun moment");
+        stage.style.setProperty("--glow", "transparent");
+        document.body.style.setProperty("--glow", "transparent");
+        document.getElementById("theme").setAttribute("content", "#0c0a12");
+      }
+    }
+
+    function updateDirty() {
+      const err = Wake.scheduleError(periods);
+      const dirty = signature(periods) !== savedSig;
+      saveButton.hidden = !dirty;
+      saveButton.disabled = !!err;
+      saveButton.textContent = err ? "On ne peut pas encore" : "On garde";
+      document.getElementById("error").textContent = friendlyError(err);
+    }
+
+    function refreshFace(period) {
+      const card = document.querySelector(".scene.open");
+      if (!card) return;
+      card.style.setProperty("--c", period.color);
+      const title = card.querySelector(".face b");
+      const when = card.querySelector(".face span span");
+      if (title) title.textContent = period.name || "Moment";
+      if (when) when.textContent = kidHour(period.start) + " → " + kidHour(period.end);
+    }
+
+    function ordered() {
+      return periods.slice().sort(function (a, b) { return a.startMin - b.startMin || a.id - b.id; });
+    }
+
+    function renderList() {
+      const root = document.getElementById("list");
+      root.replaceChildren();
+      ordered().forEach(function (period) {
+        const card = document.createElement("article");
+        card.className = "scene" + (period.id === selected ? " open" : "");
+        card.style.setProperty("--c", period.color);
+        const face = document.createElement("button");
+        face.type = "button";
+        face.className = "face";
+        const bulb = document.createElement("i");
+        bulb.className = "bulb";
+        const text = document.createElement("span");
+        const title = document.createElement("b");
+        title.textContent = period.name || "Moment";
+        const when = document.createElement("span");
+        when.textContent = kidHour(period.start) + " → " + kidHour(period.end);
+        text.append(title, when);
+        face.append(bulb, text);
+        face.addEventListener("click", function () {
+          selected = selected === period.id ? null : period.id;
+          renderList();
+        });
+        card.append(face);
+        if (period.id === selected) card.append(editorFor(period));
+        root.append(card);
+      });
+    }
+
+    function editorFor(period) {
+      const play = document.createElement("div");
+      play.className = "play";
+
+      const nameLabel = document.createElement("p");
+      nameLabel.textContent = "On l'appelle";
+      const name = document.createElement("input");
+      name.className = "namebox";
+      name.value = period.name;
+      name.maxLength = 24;
+      name.addEventListener("input", function () {
+        period.name = name.value;
+        refreshFace(period);
+        markNames();
+        updateDirty();
+      });
+      const names = document.createElement("div");
+      names.className = "names";
+      function markNames() {
+        Array.prototype.forEach.call(names.children, function (button) {
+          button.classList.toggle("on", button.dataset.name === period.name);
+        });
+      }
+      NAMES.forEach(function (item) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.name = item[0];
+        button.textContent = item[1] + " " + item[0];
+        button.addEventListener("click", function () {
+          period.name = item[0];
+          name.value = item[0];
+          refreshFace(period);
+          markNames();
+          updateDirty();
+        });
+        names.append(button);
+      });
+      markNames();
+
+      const colorLabel = document.createElement("p");
+      colorLabel.textContent = "Sa couleur";
+      const colors = document.createElement("div");
+      colors.className = "colors";
+      COLORS.forEach(function (swatch) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.color = swatch[0];
+        button.style.background = swatch[0];
+        button.setAttribute("aria-label", swatch[1]);
+        button.addEventListener("click", function () {
+          period.color = swatch[0];
+          syncPeriod(period);
+          custom.value = swatch[0];
+          refreshFace(period);
+          markColors();
+          updateDirty();
+        });
+        colors.append(button);
+      });
+      const custom = document.createElement("input");
+      custom.type = "color";
+      custom.value = period.color;
+      custom.setAttribute("aria-label", "Autre couleur");
+      function markColors() {
+        Array.prototype.forEach.call(colors.querySelectorAll("button"), function (button) {
+          button.classList.toggle("on", button.dataset.color === period.color);
+        });
+      }
+      custom.addEventListener("input", function () {
+        period.color = custom.value.toUpperCase();
+        syncPeriod(period);
+        refreshFace(period);
+        markColors();
+        updateDirty();
+      });
+      colors.append(custom);
+      markColors();
+
+      const lightLabel = document.createElement("p");
+      lightLabel.textContent = "Sa lumière";
+      const lights = document.createElement("div");
+      lights.className = "lights";
+      let nearest = LIGHTS[0][0];
+      LIGHTS.forEach(function (level) {
+        if (Math.abs(period.brightness - level[0]) < Math.abs(period.brightness - nearest)) nearest = level[0];
+      });
+      LIGHTS.forEach(function (level) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.level = String(level[0]);
+        if (period.brightness === level[0] || (period.brightness !== 10 && period.brightness !== 40 && period.brightness !== 100 && nearest === level[0])) {
+          button.className = "on";
+        }
+        const dot = document.createElement("i");
+        const caption = document.createElement("span");
+        caption.textContent = level[1];
+        button.append(dot, caption);
+        button.addEventListener("click", function () {
+          period.brightness = level[0];
+          syncPeriod(period);
+          Array.prototype.forEach.call(lights.children, function (item) {
+            item.classList.toggle("on", Number(item.dataset.level) === period.brightness);
+          });
+          updateDirty();
+        });
+        lights.append(button);
+      });
+
+      const times = document.createElement("div");
+      times.className = "times";
+      function timeField(label, key) {
+        const wrap = document.createElement("label");
+        wrap.append(label);
+        const input = document.createElement("input");
+        input.type = "time";
+        input.step = "60";
+        input.value = period[key];
+        input.addEventListener("input", function () {
+          period[key] = input.value;
+          syncPeriod(period);
+          refreshFace(period);
+          updateDirty();
+        });
+        input.addEventListener("change", function () {
+          period[key] = input.value;
+          syncPeriod(period);
+          renderList();
+          updateDirty();
+        });
+        wrap.append(input);
+        return wrap;
+      }
+      times.append(timeField("Elle commence", "start"), timeField("Elle finit", "end"));
+
+      const hint = document.createElement("p");
+      if (period.startMin >= 0 && period.startMin === period.endMin) hint.textContent = "Même heure : elle reste allumée toute la journée.";
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "quiet";
+      remove.textContent = "On enlève ce moment";
+      remove.addEventListener("click", function () {
+        periods = periods.filter(function (item) { return item.id !== period.id; });
+        selected = null;
+        renderList();
+        updateDirty();
+      });
+
+      play.append(nameLabel, name, names, colorLabel, colors, lightLabel, lights, times, hint, remove);
+      return play;
+    }
+
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      const data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || "La lampe a refusé.");
+      return data;
+    }
+
+    function applyConfig(data, keep) {
+      settings = {
+        name: data.name || "Can I Wake Up",
+        tz: data.tz || "Europe/Paris",
+        rotation: data.rotation || 0,
+        reversed: !!data.reversed,
+        hostname: data.hostname || "caniwakeup",
+      };
+      periods = (data.periods || []).map(makePeriod);
+      savedSig = signature(periods);
+      if (keep) {
+        const found = periods.find(function (period) { return period.start === keep.start && period.name === keep.name; });
+        selected = found ? found.id : null;
+      } else if (!periods.some(function (period) { return period.id === selected; })) {
+        selected = null;
+      }
+    }
+
+    async function poll() {
+      try {
+        state = await api("/api/state");
+        if (state.synced) {
+          timeAnchor = {
+            ms: state.minutes * 60000 + state.seconds * 1000 + (state.ms || 0),
+            at: performance.now(),
+          };
+        }
+      } catch (error) {
+        const banner = document.getElementById("banner");
+        banner.hidden = false;
+        banner.textContent = "La lampe ne répond plus.";
+      }
+    }
+
+    async function save() {
+      if (saving) return;
+      const err = Wake.scheduleError(periods);
+      if (err) { updateDirty(); return; }
+      if (DEMO) {
+        savedSig = signature(periods);
+        updateDirty();
+        return;
+      }
+      saving = true;
+      saveButton.disabled = true;
+      saveButton.textContent = "On enregistre…";
+      try {
+        const keep = periods.find(function (period) { return period.id === selected; });
+        const data = await api("/api/schedule", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            periods: periods.map(function (period) {
+              return {
+                name: period.name.trim(),
+                start: period.start,
+                end: period.end,
+                color: period.color,
+                brightness: Number(period.brightness),
+              };
+            }),
+          }),
+        });
+        applyConfig(data, keep);
+        renderList();
+        updateDirty();
+      } catch (error) {
+        document.getElementById("error").textContent = error.message;
+        saveButton.disabled = false;
+        saveButton.textContent = "On garde";
+      } finally {
+        saving = false;
+      }
+    }
+
+    function fillTz(select, value) {
+      const zones = (meta && meta.timezones) || Wake.timezones;
+      select.replaceChildren();
+      zones.forEach(function (zone) {
+        const option = document.createElement("option");
+        option.value = zone.id;
+        option.textContent = zone.label;
+        if (zone.id === value) option.selected = true;
+        select.append(option);
+      });
+    }
+
+    function fillSettingsForm() {
+      document.getElementById("setName").value = settings.name;
+      fillTz(document.getElementById("setTz"), settings.tz);
+      document.getElementById("reversed").checked = settings.reversed;
+      setText(document.getElementById("rotVal"), "Cran " + settings.rotation);
+      setText(document.getElementById("apName"), (meta && meta.ap) || "CanIWakeUp");
+    }
+
+    async function patchSettings(partial) {
+      if (DEMO) {
+        Object.assign(settings, partial);
+        fillSettingsForm();
+        return;
+      }
+      const data = await api("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(partial),
+      });
+      settings.name = data.name;
+      settings.tz = data.tz;
+      settings.rotation = data.rotation;
+      settings.reversed = !!data.reversed;
+      settings.hostname = data.hostname;
+      fillSettingsForm();
+      return data;
+    }
+
+    function setCalibrate(on) {
+      demoCalibrate = on && DEMO;
+      if (DEMO) return;
+      api("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ calibrate: on }),
+      }).catch(function () {});
+    }
+
+    let calTimer = 0;
+    document.getElementById("openSettings").addEventListener("click", function () {
+      fillSettingsForm();
+      if (!dlg.open) dlg.showModal();
+      setCalibrate(true);
+      clearInterval(calTimer);
+      calTimer = setInterval(function () { if (dlg.open) setCalibrate(true); }, 20000);
+    });
+    dlg.addEventListener("close", function () {
+      clearInterval(calTimer);
+      setCalibrate(false);
+    });
+    document.getElementById("closeSettings").addEventListener("click", function () { dlg.close(); });
+    document.getElementById("openDebug").addEventListener("click", function () {
+      dlg.close();
+      openDebug();
+    });
+    document.getElementById("debugClose").addEventListener("click", closeDebug);
+    document.getElementById("debug").addEventListener("close", function () {
+      if (!debugOpen) return;
+      debugOpen = false;
+      debugSend({ on: false }).catch(function () {});
+    });
+    document.getElementById("debugClear").addEventListener("click", function () {
+      for (let i = 0; i < 24; i++) {
+        debugColors[i] = "#000000";
+        debugBrightness[i] = 100;
+      }
+      paintDebugButtons();
+      debugSend({ on: true, clear: true }).catch(function (error) {
+        document.getElementById("debugWhich").textContent = error.message;
+      });
+    });
+    document.getElementById("applyName").addEventListener("click", async function () {
+      const next = document.getElementById("setName").value.trim();
+      if (!next) return;
+      try {
+        await patchSettings({ name: next });
+        if (!DEMO) document.getElementById("tzNote").textContent = "Elle redémarre. Rouvre http://" + settings.hostname + ".local";
+      } catch (error) {
+        document.getElementById("tzNote").textContent = error.message;
+      }
+    });
+    document.getElementById("setTz").addEventListener("change", async function () {
+      try {
+        await patchSettings({ tz: this.value });
+        document.getElementById("tzNote").textContent = DEMO ? "Ici, l'heure reste celle de cet appareil." : "";
+      } catch (error) {
+        document.getElementById("tzNote").textContent = error.message;
+      }
+    });
+    document.getElementById("rotL").addEventListener("click", function () {
+      patchSettings({ rotation: (settings.rotation + 23) % 24 }).catch(function (error) {
+        document.getElementById("tzNote").textContent = error.message;
+      });
+    });
+    document.getElementById("rotR").addEventListener("click", function () {
+      patchSettings({ rotation: (settings.rotation + 1) % 24 }).catch(function (error) {
+        document.getElementById("tzNote").textContent = error.message;
+      });
+    });
+    document.getElementById("reversed").addEventListener("change", function () {
+      patchSettings({ reversed: this.checked }).catch(function (error) {
+        document.getElementById("tzNote").textContent = error.message;
+      });
+    });
+    document.getElementById("identify").addEventListener("click", function () {
+      if (DEMO) { demoIdentifyUntil = performance.now() + 2400; return; }
+      api("/api/identify", { method: "POST" }).catch(function () {});
+    });
+    document.getElementById("restore").addEventListener("click", function () {
+      periods = Wake.defaultPeriods().map(makePeriod);
+      selected = null;
+      renderList();
+      updateDirty();
+      dlg.close();
+    });
+    document.getElementById("wifi").addEventListener("click", function () {
+      document.getElementById("wifiConfirm").hidden = false;
+    });
+    document.getElementById("wifiGo").addEventListener("click", async function () {
+      if (DEMO) return;
+      try {
+        await api("/api/portal", { method: "POST" });
+        document.getElementById("tzNote").textContent = "Reconnecte-toi au réseau " + ((meta && meta.ap) || "CanIWakeUp") + ".";
+      } catch (error) {
+        document.getElementById("tzNote").textContent = error.message;
+      }
+    });
+    document.getElementById("factory").addEventListener("click", function () {
+      document.getElementById("factoryConfirm").hidden = false;
+    });
+    document.getElementById("factoryGo").addEventListener("click", async function () {
+      if (DEMO) return;
+      try {
+        await api("/api/factory", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ confirm: true }),
+        });
+        document.getElementById("tzNote").textContent = "C'est effacé. Elle va ouvrir son réseau.";
+      } catch (error) {
+        document.getElementById("tzNote").textContent = error.message;
+      }
+    });
+    document.getElementById("add").addEventListener("click", function () {
+      if (periods.length >= 12) {
+        document.getElementById("error").textContent = "Douze moments, c'est le maximum.";
+        return;
+      }
+      const period = makePeriod({ name: "Calme", start: "12:00", end: "13:00", color: "#FFD60A", brightness: 40 });
+      periods.push(period);
+      selected = period.id;
+      renderList();
+      updateDirty();
+    });
+    saveButton.addEventListener("click", save);
+
+    function debugInk(hex) {
+      const rgb = Wake.parseColor(hex);
+      if (!rgb || hex === "#000000") return "#f7f2ea";
+      return (rgb.r * 0.3 + rgb.g * 0.59 + rgb.b * 0.11) > 150 ? "#1a1422" : "#f7f2ea";
+    }
+
+    function debugScaled(i) {
+      const color = debugColors[i] || "#000000";
+      if (color === "#000000") return "#000000";
+      const rgb = Wake.parseColor(color);
+      if (!rgb) return "#000000";
+      return Wake.hexColor(rgb.r, rgb.g, rgb.b, debugBrightness[i], 1000);
+    }
+
+    function paintDebugFrame() {
+      for (let i = 0; i < 24; i++) {
+        const color = debugScaled(i);
+        if (color === "#000000") paintOff(dots[i]);
+        else paintOn(dots[i], color, 1);
+      }
+    }
+
+    function markDebugLights() {
+      const lights = document.getElementById("debugLights");
+      const pure = debugColors[debugIndex] || "#000000";
+      lights.style.setProperty("--c", pure === "#000000" ? "#f7f2ea" : pure);
+      Array.prototype.forEach.call(lights.children, function (button) {
+        button.classList.toggle("on", Number(button.dataset.level) === debugBrightness[debugIndex]);
+      });
+    }
+
+    function paintDebugButtons() {
+      const ring = document.getElementById("debugRing");
+      Array.prototype.forEach.call(ring.children, function (button, i) {
+        const color = debugScaled(i);
+        button.style.background = color === "#000000" ? "#2a2433" : color;
+        button.style.color = debugInk(color);
+        button.classList.toggle("on", i === debugIndex);
+      });
+      setText(document.getElementById("debugWhich"), "LED " + debugIndex);
+      markDebugLights();
+    }
+
+    async function debugSend(body) {
+      if (DEMO) return;
+      await api("/api/debug", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    }
+
+    function buildDebugRing() {
+      const ring = document.getElementById("debugRing");
+      const colors = document.getElementById("debugColors");
+      for (let i = 0; i < 24; i++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = String(i);
+        button.setAttribute("aria-label", "LED " + i);
+        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 24;
+        button.style.left = (50 + Math.cos(angle) * 42) + "%";
+        button.style.top = (50 + Math.sin(angle) * 42) + "%";
+        button.addEventListener("click", function () {
+          debugIndex = i;
+          paintDebugButtons();
+        });
+        ring.append(button);
+      }
+      COLORS.forEach(function (swatch) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.style.background = swatch[0];
+        button.setAttribute("aria-label", swatch[1]);
+        button.addEventListener("click", function () { paintDebugLed(swatch[0]); });
+        colors.append(button);
+      });
+      const custom = document.createElement("input");
+      custom.type = "color";
+      custom.value = "#ff3b30";
+      custom.setAttribute("aria-label", "Autre couleur");
+      custom.addEventListener("input", function () { paintDebugLed(custom.value.toUpperCase()); });
+      colors.append(custom);
+      const lights = document.getElementById("debugLights");
+      LIGHTS.forEach(function (level) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.level = String(level[0]);
+        const dot = document.createElement("i");
+        const caption = document.createElement("span");
+        caption.textContent = level[1];
+        button.append(dot, caption);
+        button.addEventListener("click", function () {
+          debugBrightness[debugIndex] = level[0];
+          sendDebugLed();
+        });
+        lights.append(button);
+      });
+      paintDebugButtons();
+    }
+
+    function sendDebugLed() {
+      paintDebugButtons();
+      paintDebugFrame();
+      debugSend({ on: true, index: debugIndex, color: debugScaled(debugIndex) }).catch(function (error) {
+        document.getElementById("debugWhich").textContent = error.message;
+      });
+    }
+
+    function paintDebugLed(color) {
+      debugColors[debugIndex] = color;
+      sendDebugLed();
+    }
+
+    function openDebug() {
+      debugOpen = true;
+      debugIndex = 0;
+      for (let i = 0; i < 24; i++) {
+        debugColors[i] = "#000000";
+        debugBrightness[i] = 100;
+      }
+      paintDebugButtons();
+      const box = document.getElementById("debug");
+      if (!box.open) box.showModal();
+      debugSend({ on: true, clear: true }).catch(function (error) {
+        document.getElementById("debugWhich").textContent = error.message;
+      });
+    }
+
+    function closeDebug() {
+      debugOpen = false;
+      const box = document.getElementById("debug");
+      if (box.open) box.close();
+      debugSend({ on: false }).catch(function () {});
+    }
+
+    function tick() {
+      if (settings) {
+        const nowMs = currentMs();
+        if (debugOpen) {
+          paintDebugFrame();
+          setText(clock, "Debug");
+          setText(periodName, "LED " + debugIndex);
+          periodName.style.color = debugColors[debugIndex] === "#000000" ? "" : debugColors[debugIndex];
+          setText(sub, "Couleur et lumière de cette LED.");
+          requestAnimationFrame(tick);
+          return;
+        }
+        if (DEMO && demoCalibrate) paintCalibrate();
+        else if (DEMO && performance.now() < demoIdentifyUntil) {
+          const on = Math.floor(performance.now() / 350) % 2 === 0;
+          for (let i = 0; i < 24; i++) {
+            if (on) paintOn(dots[i], "#D2BE96", 1);
+            else paintOff(dots[i]);
+          }
+        } else if (!DEMO && specialMode()) paintHex(state && state.leds);
+        else paintComputed(nowMs);
+        paintReadout(nowMs);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    async function boot() {
+      buildRing();
+      buildDebugRing();
+      const banner = document.getElementById("banner");
+      if (!window.Wake) {
+        banner.hidden = false;
+        banner.textContent = "Il manque engine.js.";
+        return;
+      }
+      if (DEMO) {
+        banner.hidden = false;
+        banner.textContent = "Aperçu. La lampe branchée ne bouge pas.";
+        meta = { timezones: Wake.timezones, ap: "CanIWakeUp-DEMO", version: "0.1.0" };
+        settings = { name: "Can I Wake Up", tz: "Europe/Paris", rotation: 0, reversed: false, hostname: "can-i-wake-up" };
+        periods = Wake.defaultPeriods().map(makePeriod);
+        savedSig = signature(periods);
+        state = { mode: "clock", synced: true, ssid: "Aperçu", leds: [] };
+        renderList();
+        fillSettingsForm();
+        requestAnimationFrame(tick);
+        return;
+      }
+      try {
+        const pair = await Promise.all([api("/api/meta"), api("/api/schedule")]);
+        meta = pair[0];
+        applyConfig(pair[1]);
+        await poll();
+        renderList();
+        fillSettingsForm();
+        setInterval(function () { if (!document.hidden) poll(); }, 400);
+        requestAnimationFrame(tick);
+      } catch (error) {
+        banner.hidden = false;
+        banner.textContent = "Impossible de joindre la lampe.";
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

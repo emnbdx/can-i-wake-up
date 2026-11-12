@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12100e">
+  <meta name="robots" content="noindex">
+  <title>Can I Wake Up</title>
+  <style>
+    :root {
+      --bg: #12100e;
+      --card: #1c1915;
+      --line: rgba(243, 236, 223, 0.14);
+      --text: #f3ecdf;
+      --muted: #a89b8c;
+      --danger: #e85d4c;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      min-height: 100vh;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    .brand { letter-spacing: 0.16em; text-transform: uppercase; font-size: 12px; color: var(--muted); }
+    h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 500; font-size: 40px; line-height: 1.05; letter-spacing: -0.03em; margin: 14px 0 8px; }
+    p { color: var(--muted); line-height: 1.45; }
+    .orb {
+      width: 112px; height: 112px; border-radius: 50%; margin: 22px auto;
+      background: radial-gradient(circle at 38% 36%, #d7c4ff, #7c3aed 42%, #2a1848 70%, #12100e 74%);
+      box-shadow: 0 0 40px rgba(124, 58, 237, 0.35);
+      animation: breathe 3.8s ease-in-out infinite;
+    }
+    @keyframes breathe { 50% { transform: scale(0.94); filter: brightness(0.75); } }
+    @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); margin: 12px 0; }
+    input, select {
+      font: inherit; font-size: 16px; color: var(--text); background: #100e0c;
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    }
+    .pass { display: flex; gap: 8px; }
+    .pass input { flex: 1; }
+    button, .net {
+      font: inherit; color: var(--text); background: transparent;
+      border: 1px solid var(--line); border-radius: 12px;
+    }
+    .nets { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
+    .net { text-align: left; padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; min-height: 48px; }
+    .net.on { border-color: #f3ecdf; }
+    .go {
+      width: 100%; margin-top: 8px; background: #f3ecdf; color: #1b1814; border: 0;
+      border-radius: 999px; padding: 14px 16px; font-weight: 600;
+    }
+    .go:disabled { opacity: 0.45; }
+    .ghost { padding: 12px 14px; border-radius: 12px; }
+    .msg { min-height: 1.4em; }
+    .ok h2 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 500; font-size: 36px; margin-bottom: 8px; }
+    a { color: #f3ecdf; }
+    :focus-visible { outline: 2px solid #f3ecdf; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">Can I Wake Up</div>
+    <div id="setup">
+      <div class="orb" aria-hidden="true"></div>
+      <h1>Relie la lampe à la maison.</h1>
+      <p id="apLine">Choisis le Wi-Fi. Le réseau de la lampe reste ouvert le temps du réglage.</p>
+      <div class="nets" id="nets" role="list"></div>
+      <button type="button" class="ghost" id="refresh">Chercher à nouveau</button>
+      <label>Wi-Fi
+        <input id="ssid" autocomplete="off" placeholder="Nom du réseau">
+      </label>
+      <label>Mot de passe
+        <span class="pass">
+          <input id="password" type="password" autocomplete="off">
+          <button type="button" class="ghost" id="toggle">Afficher</button>
+        </span>
+      </label>
+      <label>Nom de la lampe
+        <input id="name" maxlength="24" value="Can I Wake Up" autocomplete="off">
+      </label>
+      <label>Fuseau
+        <select id="tz"></select>
+      </label>
+      <button type="button" class="go" id="go">Connecter la lampe</button>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div class="ok" id="done" hidden>
+      <h2>C'est en ligne.</h2>
+      <p>La lampe redémarre. Ferme cette page, rejoins le Wi-Fi de la maison, puis ouvre :</p>
+      <p><a id="link" href=""></a></p>
+      <p id="alt"></p>
+    </div>
+  </main>
+  <script>
+    const ssid = document.getElementById("ssid");
+    const password = document.getElementById("password");
+    const nameInput = document.getElementById("name");
+    const tz = document.getElementById("tz");
+    const nets = document.getElementById("nets");
+    const msg = document.getElementById("msg");
+    const go = document.getElementById("go");
+
+    function signal(rssi) {
+      if (rssi > -60) return "fort";
+      if (rssi > -75) return "moyen";
+      return "faible";
+    }
+
+    function selectNet(value) {
+      ssid.value = value;
+      Array.prototype.forEach.call(nets.children, function (button) {
+        button.classList.toggle("on", button.dataset.ssid === value);
+      });
+      password.focus();
+    }
+
+    async function scan() {
+      nets.textContent = "Recherche des réseaux…";
+      try {
+        const res = await fetch("/api/scan");
+        const data = await res.json();
+        nets.replaceChildren();
+        const list = data.networks || [];
+        if (!list.length) {
+          nets.textContent = "Aucun réseau visible.";
+          return;
+        }
+        list.forEach(function (net) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "net";
+          button.dataset.ssid = net.ssid;
+          button.setAttribute("role", "listitem");
+          const title = document.createElement("span");
+          title.textContent = net.ssid;
+          const meta = document.createElement("span");
+          meta.textContent = net.open ? "ouvert" : signal(net.rssi);
+          button.append(title, meta);
+          button.addEventListener("click", function () { selectNet(net.ssid); });
+          nets.append(button);
+        });
+      } catch (error) {
+        nets.textContent = "Scan impossible. Saisis le nom du réseau.";
+      }
+    }
+
+    async function loadMeta() {
+      const fallback = document.createElement("option");
+      fallback.value = "Europe/Paris";
+      fallback.textContent = "Paris";
+      tz.append(fallback);
+      try {
+        const res = await fetch("/api/meta");
+        const data = await res.json();
+        if (data.ap) document.getElementById("apLine").textContent = "Tu es sur " + data.ap + ". Choisis le Wi-Fi de la maison.";
+        if (data.timezones && data.timezones.length) {
+          tz.replaceChildren();
+          data.timezones.forEach(function (zone) {
+            const option = document.createElement("option");
+            option.value = zone.id;
+            option.textContent = zone.label;
+            if (zone.id === "Europe/Paris") option.selected = true;
+            tz.append(option);
+          });
+        }
+      } catch (error) {}
+    }
+
+    document.getElementById("refresh").addEventListener("click", scan);
+    document.getElementById("toggle").addEventListener("click", function () {
+      const show = password.type === "password";
+      password.type = show ? "text" : "password";
+      this.textContent = show ? "Masquer" : "Afficher";
+    });
+    go.addEventListener("click", async function () {
+      msg.textContent = "";
+      if (!ssid.value.trim()) {
+        msg.textContent = "Choisis un réseau.";
+        return;
+      }
+      go.disabled = true;
+      msg.textContent = "Connexion en cours. Reste sur cette page, ça peut prendre vingt secondes.";
+      try {
+        const res = await fetch("/api/connect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ssid: ssid.value.trim(),
+            password: password.value,
+            name: nameInput.value.trim() || "Can I Wake Up",
+            tz: tz.value || "Europe/Paris",
+          }),
+        });
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.error || "Connexion impossible.");
+        document.getElementById("setup").hidden = true;
+        document.getElementById("done").hidden = false;
+        const link = document.getElementById("link");
+        link.href = "http://" + data.ip;
+        link.textContent = data.ip;
+        document.getElementById("alt").textContent = "Ou " + data.hostname + ".local";
+      } catch (error) {
+        go.disabled = false;
+        msg.textContent = error.message || "La page a perdu la lampe. Si elle a redémarré, rejoins le Wi-Fi de la maison.";
+      }
+    });
+
+    loadMeta();
+    scan();
+  </script>
+</body>
+</html>

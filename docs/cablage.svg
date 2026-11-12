@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 278" width="740" height="278" role="img" aria-label="Schéma de câblage. Rail du haut 5 volts, rail du bas masse. GPIO14 vers DIN à travers 330 ohms. Condensateur 1000 microfarads entre les deux rails.">
+  <rect width="100%" height="100%" fill="#141210"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 Z" fill="#f4f1ea"/>
+    </marker>
+  </defs>
+  <path d="M 32 120 L 32 46" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 32 46 L 732 46" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 32 168 L 32 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 32 242 L 732 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <circle cx="32" cy="144" r="24" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 25.28 135.36 L 38.72 135.36" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 32 128.64000000000001 L 32 142.08" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 25.28 153.6 L 38.72 153.6" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 170 46 L 170 78" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 598 46 L 598 78" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 170 194 L 170 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 598 194 L 598 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 724 46 L 724 137" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 724 152 L 724 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 713 138 L 735 138" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 713 153 Q 724 147 735 153" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 706 132 L 712 132" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 709 129 L 709 135" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <circle cx="170" cy="46" r="3.5" fill="#f4f1ea"/>
+  <circle cx="598" cy="46" r="3.5" fill="#f4f1ea"/>
+  <circle cx="724" cy="46" r="3.5" fill="#f4f1ea"/>
+  <circle cx="170" cy="242" r="3.5" fill="#f4f1ea"/>
+  <circle cx="598" cy="242" r="3.5" fill="#f4f1ea"/>
+  <circle cx="724" cy="242" r="3.5" fill="#f4f1ea"/>
+  <circle cx="32" cy="242" r="3.5" fill="#f4f1ea"/>
+  <path d="M 254 164 L 340 164" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 428 164 L 513 164" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square" marker-end="url(#arrow)"/>
+  <rect x="340" y="153" width="88" height="22" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="384" y="138" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">330 Ω</text>
+  <rect x="86" y="78" width="168" height="116" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <rect x="514" y="78" width="168" height="116" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 32 242 L 32 251" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 21 251 L 43 251" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 26 256 L 38 256" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M 30 261 L 34 261" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
+  <text x="70" y="30" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">+5 V · 2 A</text>
+  <text x="732" y="30" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">1000 µF</text>
+  <text x="50" y="264" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GND</text>
+  <text x="178" y="62" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">VU</text>
+  <text x="590" y="62" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">5 V</text>
+  <text x="162" y="210" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GND</text>
+  <text x="606" y="210" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GND</text>
+  <text x="170" y="110.48" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">ESP8266</text>
+  <text x="170" y="128.48000000000002" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GPIO14</text>
+  <text x="598" y="110.48" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">WS2812</text>
+  <text x="598" y="128.48000000000002" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">24 LED</text>
+  <text x="246" y="164" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">D5</text>
+  <text x="522" y="164" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">DIN</text>
+</svg>
