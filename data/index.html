@@ -106,6 +106,8 @@
     .lights button[data-level="10"] i { width: 18px; height: 18px; }
     .lights button[data-level="40"] i { width: 30px; height: 30px; }
     .lights button[data-level="100"] i { width: 44px; height: 44px; }
+    .light-block { display: grid; gap: 4px; }
+    .level-slider { width: 100%; height: 36px; margin: 0; accent-color: var(--c, var(--cream)); }
     .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .times label { display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
     input[type="time"], .namebox, select, dialog input[type="text"] {
@@ -154,6 +156,13 @@
     }
     .debug-ring button.on { border-color: var(--cream); }
     .debug-which { text-align: center; font-size: 28px; font-weight: 750; margin: 8px 0 12px; }
+    #debug input[type="color"] {
+      width: 100%; height: 64px; border: 0; border-radius: 18px; padding: 8px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    #debug input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    #debug input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 12px; }
+    #debug input[type="range"] { width: 100%; height: 44px; accent-color: var(--cream); }
     .stack { display: grid; gap: 8px; margin-top: 16px; }
     .stack button { font-size: 18px; text-align: left; }
     .check { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 8px 0 12px; }
@@ -211,12 +220,15 @@
   </dialog>
   <dialog id="debug">
     <h2>Debug</h2>
-    <p class="muted">Chaque pastille est une LED. La 0 est en haut, puis dans le sens horaire.</p>
+    <p class="muted">Chaque pastille est une LED. Un clic l'allume, un second l'éteint. La 0 est en haut, puis dans le sens horaire.</p>
     <div class="debug-ring" id="debugRing"></div>
     <p class="debug-which" id="debugWhich">LED 0</p>
-    <div class="colors" id="debugColors"></div>
-    <p class="muted">Sa lumière</p>
-    <div class="lights" id="debugLights"></div>
+    <label class="field">Couleur
+      <input type="color" id="debugColor" value="#ff0000" aria-label="Couleur de la LED">
+    </label>
+    <label class="field"><span>Lumière <span id="debugLevelVal">10 %</span></span>
+      <input type="range" id="debugLevel" min="0" max="100" value="10" aria-label="Intensité de la LED">
+    </label>
     <div class="stack">
       <button type="button" id="debugClear">Tout éteindre</button>
       <button type="button" id="debugClose">Fermer</button>
@@ -226,8 +238,8 @@
   <script>
     const DEMO = new URLSearchParams(location.search).has("demo") || location.protocol === "file:";
     const COLORS = [
-      ["#7C3AED", "Violet"], ["#FF3B30", "Rouge"], ["#FF9500", "Orange"], ["#FFD60A", "Jaune"],
-      ["#30D158", "Vert"], ["#64D2FF", "Bleu"], ["#FF6BB5", "Rose"], ["#F3ECDF", "Blanc"],
+      ["#7C3AED", "Violet"], ["#FF0000", "Rouge"], ["#FF8000", "Orange"], ["#FFD60A", "Jaune"],
+      ["#00FF00", "Vert"], ["#0000FF", "Bleu"], ["#FF6BB5", "Rose"], ["#F3ECDF", "Blanc"],
     ];
     const NAMES = [
       ["Nuit", "🌙"], ["Réveil", "☀️"], ["Lever", "🍊"], ["Debout", "🌿"], ["Histoire", "📖"], ["Calme", "⭐"],
@@ -247,8 +259,9 @@
     let saving = false;
     let debugOpen = false;
     let debugIndex = 0;
-    const debugColors = new Array(24).fill("#000000");
-    const debugBrightness = new Array(24).fill(100);
+    const debugColors = new Array(24).fill("#FF0000");
+    const debugBrightness = new Array(24).fill(10);
+    const debugLedOn = new Array(24).fill(false);
 
     const clock = document.getElementById("clock");
     const periodName = document.getElementById("periodName");
@@ -392,8 +405,8 @@
       for (let i = 0; i < 24; i++) {
         if (!result.lit[i]) paintOff(dots[i]);
         else {
-          const vis = (result.period.brightness / 100) * (result.lit[i] / 1000);
-          paintOn(dots[i], result.period.color, 0.22 + 0.78 * vis);
+          const vis = (Wake.brightnessDuty(result.period.brightness) / 100) * (result.lit[i] / 1000);
+          paintOn(dots[i], result.period.color, Math.max(0.12, vis));
         }
       }
       return result;
@@ -604,20 +617,29 @@
       markColors();
 
       const lightLabel = document.createElement("p");
-      lightLabel.textContent = "Sa lumière";
       const lights = document.createElement("div");
       lights.className = "lights";
-      let nearest = LIGHTS[0][0];
-      LIGHTS.forEach(function (level) {
-        if (Math.abs(period.brightness - level[0]) < Math.abs(period.brightness - nearest)) nearest = level[0];
-      });
+      const slider = document.createElement("input");
+      slider.type = "range";
+      slider.min = "0";
+      slider.max = "100";
+      slider.step = "1";
+      slider.className = "level-slider";
+      slider.setAttribute("aria-label", "Intensité");
+      function markLights(level) {
+        const value = Math.max(0, Math.min(100, Number(level) || 0));
+        Array.prototype.forEach.call(lights.querySelectorAll("button"), function (item) {
+          item.classList.toggle("on", Number(item.dataset.level) === value);
+        });
+        slider.value = String(value);
+        lightLabel.textContent = "Sa lumière · " + value;
+      }
+      const lightBlock = document.createElement("div");
+      lightBlock.className = "light-block";
       LIGHTS.forEach(function (level) {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.level = String(level[0]);
-        if (period.brightness === level[0] || (period.brightness !== 10 && period.brightness !== 40 && period.brightness !== 100 && nearest === level[0])) {
-          button.className = "on";
-        }
         const dot = document.createElement("i");
         const caption = document.createElement("span");
         caption.textContent = level[1];
@@ -625,13 +647,19 @@
         button.addEventListener("click", function () {
           period.brightness = level[0];
           syncPeriod(period);
-          Array.prototype.forEach.call(lights.children, function (item) {
-            item.classList.toggle("on", Number(item.dataset.level) === period.brightness);
-          });
+          markLights(level[0]);
           updateDirty();
         });
         lights.append(button);
       });
+      slider.addEventListener("input", function () {
+        period.brightness = Number(slider.value);
+        syncPeriod(period);
+        markLights(period.brightness);
+        updateDirty();
+      });
+      lightBlock.append(lights, slider);
+      markLights(period.brightness);
 
       const times = document.createElement("div");
       times.className = "times";
@@ -673,7 +701,7 @@
         updateDirty();
       });
 
-      play.append(nameLabel, name, names, colorLabel, colors, lightLabel, lights, times, hint, remove);
+      play.append(nameLabel, name, names, colorLabel, colors, lightLabel, lightBlock, times, hint, remove);
       return play;
     }
 
@@ -833,14 +861,22 @@
       debugSend({ on: false }).catch(function () {});
     });
     document.getElementById("debugClear").addEventListener("click", function () {
-      for (let i = 0; i < 24; i++) {
-        debugColors[i] = "#000000";
-        debugBrightness[i] = 100;
-      }
+      resetDebugLeds();
       paintDebugButtons();
       debugSend({ on: true, clear: true }).catch(function (error) {
         document.getElementById("debugWhich").textContent = error.message;
       });
+    });
+    document.getElementById("debugColor").addEventListener("input", function () {
+      debugColors[debugIndex] = document.getElementById("debugColor").value.toUpperCase();
+      debugLedOn[debugIndex] = true;
+      sendDebugLed();
+    });
+    document.getElementById("debugLevel").addEventListener("input", function () {
+      debugBrightness[debugIndex] = Number(document.getElementById("debugLevel").value);
+      document.getElementById("debugLevelVal").textContent = debugBrightness[debugIndex] + " %";
+      if (debugLedOn[debugIndex]) sendDebugLed();
+      else paintDebugButtons();
     });
     document.getElementById("applyName").addEventListener("click", async function () {
       const next = document.getElementById("setName").value.trim();
@@ -934,11 +970,10 @@
     }
 
     function debugScaled(i) {
-      const color = debugColors[i] || "#000000";
-      if (color === "#000000") return "#000000";
-      const rgb = Wake.parseColor(color);
+      if (!debugLedOn[i]) return "#000000";
+      const rgb = Wake.parseColor(debugColors[i]);
       if (!rgb) return "#000000";
-      return Wake.hexColor(rgb.r, rgb.g, rgb.b, debugBrightness[i], 1000);
+      return Wake.hexColor(rgb.r, rgb.g, rgb.b, 100, debugBrightness[i] * 10);
     }
 
     function paintDebugFrame() {
@@ -949,13 +984,12 @@
       }
     }
 
-    function markDebugLights() {
-      const lights = document.getElementById("debugLights");
-      const pure = debugColors[debugIndex] || "#000000";
-      lights.style.setProperty("--c", pure === "#000000" ? "#f7f2ea" : pure);
-      Array.prototype.forEach.call(lights.children, function (button) {
-        button.classList.toggle("on", Number(button.dataset.level) === debugBrightness[debugIndex]);
-      });
+    function syncDebugControls() {
+      const color = document.getElementById("debugColor");
+      const level = document.getElementById("debugLevel");
+      color.value = debugColors[debugIndex];
+      level.value = String(debugBrightness[debugIndex]);
+      document.getElementById("debugLevelVal").textContent = debugBrightness[debugIndex] + " %";
     }
 
     function paintDebugButtons() {
@@ -967,7 +1001,15 @@
         button.classList.toggle("on", i === debugIndex);
       });
       setText(document.getElementById("debugWhich"), "LED " + debugIndex);
-      markDebugLights();
+      syncDebugControls();
+    }
+
+    function resetDebugLeds() {
+      for (let i = 0; i < 24; i++) {
+        debugColors[i] = "#FF0000";
+        debugBrightness[i] = 10;
+        debugLedOn[i] = false;
+      }
     }
 
     async function debugSend(body) {
@@ -981,7 +1023,6 @@
 
     function buildDebugRing() {
       const ring = document.getElementById("debugRing");
-      const colors = document.getElementById("debugColors");
       for (let i = 0; i < 24; i++) {
         const button = document.createElement("button");
         button.type = "button";
@@ -992,39 +1033,11 @@
         button.style.top = (50 + Math.sin(angle) * 42) + "%";
         button.addEventListener("click", function () {
           debugIndex = i;
-          paintDebugButtons();
+          debugLedOn[i] = !debugLedOn[i];
+          sendDebugLed();
         });
         ring.append(button);
       }
-      COLORS.forEach(function (swatch) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.style.background = swatch[0];
-        button.setAttribute("aria-label", swatch[1]);
-        button.addEventListener("click", function () { paintDebugLed(swatch[0]); });
-        colors.append(button);
-      });
-      const custom = document.createElement("input");
-      custom.type = "color";
-      custom.value = "#ff3b30";
-      custom.setAttribute("aria-label", "Autre couleur");
-      custom.addEventListener("input", function () { paintDebugLed(custom.value.toUpperCase()); });
-      colors.append(custom);
-      const lights = document.getElementById("debugLights");
-      LIGHTS.forEach(function (level) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.level = String(level[0]);
-        const dot = document.createElement("i");
-        const caption = document.createElement("span");
-        caption.textContent = level[1];
-        button.append(dot, caption);
-        button.addEventListener("click", function () {
-          debugBrightness[debugIndex] = level[0];
-          sendDebugLed();
-        });
-        lights.append(button);
-      });
       paintDebugButtons();
     }
 
@@ -1036,18 +1049,10 @@
       });
     }
 
-    function paintDebugLed(color) {
-      debugColors[debugIndex] = color;
-      sendDebugLed();
-    }
-
     function openDebug() {
       debugOpen = true;
       debugIndex = 0;
-      for (let i = 0; i < 24; i++) {
-        debugColors[i] = "#000000";
-        debugBrightness[i] = 100;
-      }
+      resetDebugLeds();
       paintDebugButtons();
       const box = document.getElementById("debug");
       if (!box.open) box.showModal();
@@ -1070,8 +1075,8 @@
           paintDebugFrame();
           setText(clock, "Debug");
           setText(periodName, "LED " + debugIndex);
-          periodName.style.color = debugColors[debugIndex] === "#000000" ? "" : debugColors[debugIndex];
-          setText(sub, "Couleur et lumière de cette LED.");
+          periodName.style.color = debugLedOn[debugIndex] ? debugColors[debugIndex] : "";
+          setText(sub, debugLedOn[debugIndex] ? debugBrightness[debugIndex] + " % de cette couleur." : "Cette LED est éteinte.");
           requestAnimationFrame(tick);
           return;
         }

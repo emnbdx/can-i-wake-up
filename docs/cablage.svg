@@ -1,57 +1,102 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 278" width="740" height="278" role="img" aria-label="Schéma de câblage. Rail du haut 5 volts, rail du bas masse. GPIO14 vers DIN à travers 330 ohms. Condensateur 1000 microfarads entre les deux rails.">
-  <rect width="100%" height="100%" fill="#141210"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" role="img" aria-label="Schéma : accu 18650 sur le bq25185, sortie LOAD vers le Mini560 et l'anneau, 3,3 V vers l'ESP, D5 vers DIN à travers 330 ohms, 1000 µF aux bornes de l'anneau.">
+  <rect width="1100" height="520" fill="#141210"/>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 1 L 10 5 L 0 9 Z" fill="#f4f1ea"/>
     </marker>
   </defs>
-  <path d="M 32 120 L 32 46" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 32 46 L 732 46" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 32 168 L 32 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 32 242 L 732 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <circle cx="32" cy="144" r="24" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
-  <path d="M 25.28 135.36 L 38.72 135.36" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 32 128.64000000000001 L 32 142.08" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 25.28 153.6 L 38.72 153.6" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 170 46 L 170 78" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 598 46 L 598 78" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 170 194 L 170 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 598 194 L 598 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 724 46 L 724 137" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 724 152 L 724 242" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 713 138 L 735 138" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 713 153 Q 724 147 735 153" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
-  <path d="M 706 132 L 712 132" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 709 129 L 709 135" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <circle cx="170" cy="46" r="3.5" fill="#f4f1ea"/>
-  <circle cx="598" cy="46" r="3.5" fill="#f4f1ea"/>
-  <circle cx="724" cy="46" r="3.5" fill="#f4f1ea"/>
-  <circle cx="170" cy="242" r="3.5" fill="#f4f1ea"/>
-  <circle cx="598" cy="242" r="3.5" fill="#f4f1ea"/>
-  <circle cx="724" cy="242" r="3.5" fill="#f4f1ea"/>
-  <circle cx="32" cy="242" r="3.5" fill="#f4f1ea"/>
-  <path d="M 254 164 L 340 164" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 428 164 L 513 164" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square" marker-end="url(#arrow)"/>
-  <rect x="340" y="153" width="88" height="22" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
-  <text x="384" y="138" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">330 Ω</text>
-  <rect x="86" y="78" width="168" height="116" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
-  <rect x="514" y="78" width="168" height="116" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
-  <path d="M 32 242 L 32 251" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 21 251 L 43 251" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 26 256 L 38 256" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M 30 261 L 34 261" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="square"/>
-  <text x="70" y="30" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">+5 V · 2 A</text>
-  <text x="732" y="30" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">1000 µF</text>
-  <text x="50" y="264" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GND</text>
-  <text x="178" y="62" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">VU</text>
-  <text x="590" y="62" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">5 V</text>
-  <text x="162" y="210" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GND</text>
-  <text x="606" y="210" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GND</text>
-  <text x="170" y="110.48" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">ESP8266</text>
-  <text x="170" y="128.48000000000002" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">GPIO14</text>
-  <text x="598" y="110.48" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">WS2812</text>
-  <text x="598" y="128.48000000000002" text-anchor="middle" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">24 LED</text>
-  <text x="246" y="164" text-anchor="end" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">D5</text>
-  <text x="522" y="164" text-anchor="start" dominant-baseline="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">DIN</text>
+
+  <path d="M 36 486 H 1064" fill="none" stroke="#9eb0a8" stroke-width="1.5"/>
+  <text x="36" y="508" fill="#9eb0a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">masse commune</text>
+
+  <!-- accu -->
+  <rect x="36" y="156" width="148" height="188" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="110" y="240" text-anchor="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">18650</text>
+  <text x="110" y="262" text-anchor="middle" fill="#c4b8a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">accu</text>
+  <text x="168" y="188" text-anchor="end" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">+</text>
+  <text x="168" y="318" text-anchor="end" fill="#9eb0a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">−</text>
+
+  <!-- chargeur -->
+  <rect x="236" y="112" width="214" height="268" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="343" y="156" text-anchor="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">bq25185</text>
+  <text x="343" y="178" text-anchor="middle" fill="#c4b8a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">chargeur</text>
+  <text x="343" y="214" text-anchor="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">USB-C</text>
+  <text x="343" y="234" text-anchor="middle" fill="#c4b8a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">câble de charge</text>
+  <text x="248" y="188" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">BATT +</text>
+  <text x="248" y="318" fill="#9eb0a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">BATT −</text>
+  <text x="438" y="156" text-anchor="end" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">LOAD +</text>
+  <text x="438" y="360" text-anchor="end" fill="#9eb0a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">GND</text>
+
+  <!-- buck -->
+  <rect x="600" y="28" width="200" height="124" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="700" y="82" text-anchor="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">Mini560</text>
+  <text x="700" y="104" text-anchor="middle" fill="#c4b8a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">buck</text>
+  <text x="612" y="64" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">IN +</text>
+  <text x="612" y="136" fill="#9eb0a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">IN −</text>
+  <text x="788" y="136" text-anchor="end" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">3,3 V</text>
+
+  <!-- esp -->
+  <rect x="600" y="248" width="200" height="156" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="700" y="312" text-anchor="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">ESP8266-12F</text>
+  <text x="700" y="334" text-anchor="middle" fill="#c4b8a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">USB-C · flash</text>
+  <text x="612" y="276" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">3V3</text>
+  <text x="788" y="292" text-anchor="end" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">D5</text>
+  <text x="700" y="388" text-anchor="middle" fill="#9eb0a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">GND</text>
+
+  <!-- anneau -->
+  <rect x="960" y="140" width="112" height="230" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="1016" y="230" text-anchor="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">WS2812</text>
+  <text x="1016" y="252" text-anchor="middle" fill="#c4b8a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">24 LED</text>
+  <text x="972" y="172" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">+</text>
+  <text x="972" y="292" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">DIN</text>
+  <text x="972" y="352" fill="#9eb0a8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">GND</text>
+
+  <!-- plus -->
+  <path d="M 184 196 H 236" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <path d="M 450 164 H 520 V 64 H 600" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <path d="M 520 164 H 960" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <path d="M 760 152 V 220 H 680 V 248" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <text x="768" y="208" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">3,3 V</text>
+  <text x="458" y="198" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">≤ 4,5 V</text>
+
+  <!-- masses. Le retour du buck enjambe le + pour montrer qu'ils ne se touchent pas. -->
+  <path d="M 184 324 H 236" fill="none" stroke="#9eb0a8" stroke-width="1.5"/>
+  <path d="M 450 368 H 490 V 486" fill="none" stroke="#9eb0a8" stroke-width="1.5"/>
+  <path d="M 600 144 H 560 V 152 A 12 12 0 0 1 560 176 V 486" fill="none" stroke="#9eb0a8" stroke-width="1.5"/>
+  <path d="M 700 404 V 486" fill="none" stroke="#9eb0a8" stroke-width="1.5"/>
+  <path d="M 1016 370 V 486" fill="none" stroke="#9eb0a8" stroke-width="1.5"/>
+
+  <!-- donnée -->
+  <path d="M 800 300 H 844" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 924 300 H 960" fill="none" stroke="#f4f1ea" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="844" y="288" width="80" height="24" fill="#2a2622" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="884" y="276" text-anchor="middle" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">330 Ω</text>
+
+  <!-- 1000 µF entre le + et la masse, le fil de masse enjambe la donnée -->
+  <path d="M 820 164 V 196" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 808 196 H 832" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 808 208 H 832" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 792 192 H 804" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 798 186 V 198" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <path d="M 820 208 V 288 A 12 12 0 0 1 820 312 V 486" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>
+  <text x="836" y="206" fill="#f4f1ea" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">1000 µF</text>
+
+  <circle cx="184" cy="196" r="3.5" fill="#e7b15a"/>
+  <circle cx="236" cy="196" r="3.5" fill="#e7b15a"/>
+  <circle cx="184" cy="324" r="3.5" fill="#9eb0a8"/>
+  <circle cx="236" cy="324" r="3.5" fill="#9eb0a8"/>
+  <circle cx="450" cy="164" r="3.5" fill="#e7b15a"/>
+  <circle cx="520" cy="164" r="3.5" fill="#e7b15a"/>
+  <circle cx="600" cy="64" r="3.5" fill="#e7b15a"/>
+  <circle cx="760" cy="152" r="3.5" fill="#e7b15a"/>
+  <circle cx="680" cy="248" r="3.5" fill="#e7b15a"/>
+  <circle cx="960" cy="164" r="3.5" fill="#e7b15a"/>
+  <circle cx="820" cy="164" r="3.5" fill="#e7b15a"/>
+  <circle cx="450" cy="368" r="3.5" fill="#9eb0a8"/>
+  <circle cx="600" cy="144" r="3.5" fill="#9eb0a8"/>
+  <circle cx="700" cy="404" r="3.5" fill="#9eb0a8"/>
+  <circle cx="1016" cy="370" r="3.5" fill="#9eb0a8"/>
+  <circle cx="800" cy="300" r="3.5" fill="#f4f1ea"/>
+  <circle cx="960" cy="300" r="3.5" fill="#f4f1ea"/>
 </svg>

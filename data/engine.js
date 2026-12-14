@@ -31,9 +31,9 @@
   function defaultPeriods() {
     return [
       { name: "Nuit", start: "20:00", end: "06:00", color: "#7C3AED", brightness: 10 },
-      { name: "Réveil", start: "06:00", end: "07:00", color: "#FF3B30", brightness: 100 },
-      { name: "Lever", start: "07:00", end: "07:30", color: "#FF9500", brightness: 100 },
-      { name: "Debout", start: "07:30", end: "08:00", color: "#30D158", brightness: 100 },
+      { name: "Réveil", start: "06:00", end: "07:00", color: "#FF0000", brightness: 100 },
+      { name: "Lever", start: "07:00", end: "07:30", color: "#FF8000", brightness: 100 },
+      { name: "Debout", start: "07:30", end: "08:00", color: "#00FF00", brightness: 100 },
     ].map(function (period) { return Object.assign({}, period); });
   }
 
@@ -128,6 +128,12 @@
     return out;
   }
 
+  function brightnessDuty(brightness) {
+    if (brightness < 0) brightness = 0;
+    if (brightness > 100) brightness = 100;
+    return Math.floor((brightness * brightness + 50) / 100);
+  }
+
   function scaleChannel(value, brightness, thousandths) {
     if (value < 0) value = 0;
     if (value > 255) value = 255;
@@ -135,7 +141,8 @@
     if (brightness > 100) brightness = 100;
     if (thousandths < 0) thousandths = 0;
     if (thousandths > 1000) thousandths = 1000;
-    let n = Math.floor((value * brightness * thousandths + 50000) / 100000);
+    let n = Math.floor((value * brightness * brightness * thousandths + 5000000) / 10000000);
+    if (n === 0 && brightness > 0 && thousandths === 1000 && value > 0) n = 1;
     if (n < 0) n = 0;
     if (n > 255) n = 255;
     return n;
@@ -264,6 +271,7 @@
     containsMs: containsMs,
     elapsedMs: elapsedMs,
     levelThousandths: levelThousandths,
+    brightnessDuty: brightnessDuty,
     scaleChannel: scaleChannel,
     physicalIndex: physicalIndex,
     hexColor: hexColor,

@@ -132,6 +132,17 @@ inline void levelThousandths(int elapsed, int duration, int count, int* out) {
   }
 }
 
+// WS2812 light is linear in the byte. Squaring the 0–100 setting makes
+// Veilleuse (10) a night light (~1 %) and Douce (40) a soft glow (~16 %).
+// Forte (100) stays full. Keep data/engine.js brightnessDuty in sync.
+// The rounded duty hits 0 below 8, so scaleChannel keeps the fraction and
+// never paints a finished LED black while the setting is above 0.
+inline int brightnessDuty(int brightness) {
+  if (brightness < 0) brightness = 0;
+  if (brightness > 100) brightness = 100;
+  return (brightness * brightness + 50) / 100;
+}
+
 inline int scaleChannel(int value, int brightness, int thousandths) {
   if (value < 0) value = 0;
   if (value > 255) value = 255;
@@ -139,7 +150,8 @@ inline int scaleChannel(int value, int brightness, int thousandths) {
   if (brightness > 100) brightness = 100;
   if (thousandths < 0) thousandths = 0;
   if (thousandths > 1000) thousandths = 1000;
-  int n = (int)(((int64_t)value * brightness * thousandths + 50000) / 100000);
+  int n = (int)(((int64_t)value * brightness * brightness * thousandths + 5000000) / 10000000);
+  if (n == 0 && brightness > 0 && thousandths == 1000 && value > 0) n = 1;
   if (n < 0) n = 0;
   if (n > 255) n = 255;
   return n;

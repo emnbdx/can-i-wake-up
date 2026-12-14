@@ -69,14 +69,21 @@ static void testClockMath() {
   CHECK(levels[11] == 1000);
   CHECK(levels[12] == 0);
 
-  CHECK(scaleChannel(124, 10, 1000) == 12);
-  CHECK(scaleChannel(58, 10, 1000) == 6);
-  CHECK(scaleChannel(237, 10, 1000) == 24);
-  CHECK(scaleChannel(124, 10, 80) == 1);
+  CHECK(brightnessDuty(10) == 1);
+  CHECK(brightnessDuty(40) == 16);
+  CHECK(brightnessDuty(100) == 100);
+  CHECK(scaleChannel(124, 10, 1000) == 1);
+  CHECK(scaleChannel(58, 10, 1000) == 1);
+  CHECK(scaleChannel(237, 10, 1000) == 2);
+  CHECK(scaleChannel(124, 10, 80) == 0);
   CHECK(scaleChannel(58, 10, 80) == 0);
-  CHECK(scaleChannel(237, 10, 80) == 2);
+  CHECK(scaleChannel(237, 10, 80) == 0);
+  CHECK(scaleChannel(255, 40, 1000) == 41);
   CHECK(scaleChannel(255, 100, 1000) == 255);
   CHECK(scaleChannel(255, 0, 1000) == 0);
+  CHECK(scaleChannel(255, 1, 1000) == 1);
+  CHECK(scaleChannel(255, 7, 1000) == 1);
+  CHECK(scaleChannel(255, 1, 80) == 0);
 
   int r = 0, g = 0, b = 0;
   CHECK(parseColor("#7C3AED", &r, &g, &b));
@@ -84,8 +91,8 @@ static void testClockMath() {
 
   PixelColor pixels[24];
   paintPeriod<24>(124, 58, 237, 10, 20 * 60, 6 * 60, at(22, 32), 0, false, pixels);
-  CHECK(pixels[5].r == 12 && pixels[5].g == 6 && pixels[5].b == 24);
-  CHECK(pixels[6].r == 1 && pixels[6].g == 0 && pixels[6].b == 2);
+  CHECK(pixels[5].r == 1 && pixels[5].g == 1 && pixels[5].b == 2);
+  CHECK(pixels[6].r == 0 && pixels[6].g == 0 && pixels[6].b == 0);
   CHECK(pixels[7].r == 0 && pixels[7].g == 0 && pixels[7].b == 0);
 
   paintPeriod<24>(255, 59, 48, 100, 6 * 60, 7 * 60, at(6, 30), 0, false, pixels);

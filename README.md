@@ -15,15 +15,31 @@ Entre 08:00 et 20:00 la roue est éteinte. Deux plages ne peuvent pas se chevauc
 
 L'interface est servie par la lampe, sur le réseau de la maison. Pas de compte, pas de cloud. Après la première synchro d'heure, une coupure d'internet n'éteint pas la roue. Un redémarrage sans Wi-Fi la laisse en attente : il n'y a pas d'horloge à pile.
 
+## Matériel
+
+La lampe tient dans le palet de `boite/`.
+
+| Pièce | Détail |
+| --- | --- |
+| NodeMCU ESP8266-12F | 35 × 25 × 5 mm, USB-C |
+| Adafruit bq25185 | chargeur 1S, USB-C, JST accu et JST sortie |
+| Mini560 | 5–20 V vers 3,3 V, 30 × 18 mm |
+| Accu 18650 | 65 à 68 mm de long |
+| Anneau 24 × WS2812 | extérieur 86 mm, intérieur 72 mm |
+| 330 Ω | en série sur DIN |
+| 1000 µF | aux bornes de l'anneau |
+
 ## Câblage
 
-La donnée sort de **D5** (GPIO14), à travers 330 Ω, vers DIN (pas DOUT). Sur un NodeMCU alimenté par l'USB, le 5 V des LED se prend sur **VU**. Sur un D1 mini, c'est la broche **5V**. Avec une alimentation dédiée, c'est **VIN**, et on ne branche pas l'USB en même temps.
+La donnée sort de **D5** (GPIO14), à travers 330 Ω, vers DIN (pas DOUT). Masse commune. Le condensateur est en parallèle sur l'alimentation de l'anneau, pas en série. Le + du chimique est vers le positif.
 
-Sur le NodeMCU, D5 est de l'autre côté de VU et de VIN. Ce côté-là ne porte que la masse, l'alimentation, et les broches de la mémoire flash (CLK, SD0, SD1, SD2, SD3, CMD). Les brancher sur l'anneau empêche la carte de démarrer. Sur un D1 mini, D2 est du même côté que 5V et GND.
+L'accu va sur le JST BATT du bq25185, + vers +. L'USB-C du chargeur est le câble de charge. Le JST LOAD, au plus 4,5 V, alimente l'entrée du Mini560 et le + de l'anneau. Le Mini560 envoie du 3,3 V sur la broche 3V3 de l'ESP. L'USB-C de l'ESP sert à flasher : on ne l'utilise pas en même temps que le 3,3 V du buck.
 
-![Schéma : 5 V en haut, masse en bas, GPIO14 vers DIN à travers 330 Ω, 1000 µF au pied de l'anneau](docs/cablage.svg)
+Le Mini560 est prévu pour une entrée de 5 à 20 V, et l'anneau pour du 5 V. Ici les deux voient la sortie du chargeur, qui reste sous 4,5 V. L'accu seul est entre 3 et 4,2 V.
 
-Masse commune obligatoire. Le 5 V des LED ne sort pas de la broche 3,3 V. Une seule source 5 V à la fois : le port USB, ou l'alimentation dédiée sur VIN, pas les deux en même temps. Le condensateur est en parallèle, pas en série. Le + du chimique est vers le 5 V.
+Ne pas utiliser les broches de la mémoire flash (CLK, SD0, SD1, SD2, SD3, CMD). Les brancher sur l'anneau empêche la carte de démarrer.
+
+![Accu sur le bq25185, LOAD vers le Mini560 et l'anneau, 3,3 V vers l'ESP, D5 vers DIN à travers 330 Ω](docs/cablage.svg)
 
 Le plafond logiciel est à 600 mA (`MAX_MILLIAMPS` dans `include/config.h`) pour tenir sur le port USB d'un ordinateur. Avec une alimentation 5V 2A dédiée, monter cette valeur à 1500. L'orange à 100 % sur 24 LED est le cas le plus gourmand du réglage d'usine. Si la carte redémarre quand une plage s'allume, c'est l'alimentation.
 
@@ -49,6 +65,22 @@ make test
 
 Ouvrir `data/index.html` dans un navigateur montre l'interface avec l'heure de l'ordinateur. Les LED physiques ne bougent pas.
 
+## Boîte
+
+Palet de 106,5 mm de diamètre et 29,3 mm de haut. L'anneau de 86 mm est sous une vitre transparente. Chaque pièce a un logement : un point de colle suffit.
+
+- Avant, sous le triangle : l'accu. Le + est à droite.
+- Droite : l'ESP, USB-C vers l'extérieur.
+- Arrière : le bq25185, USB-C vers l'extérieur, JST vers le centre.
+- Gauche : le Mini560.
+- Au milieu : la résistance, le condensateur et les fils.
+
+Le triangle est le cran 0. Il est à l'avant, à l'opposé du câble de charge. Fermer : poser le couvercle et le tourner dans le sens horaire jusqu'à l'encoche. Ouvrir : sens antihoraire, puis soulever.
+
+Impression, buse 0,4 mm, couche 0,2 mm, 3 périmètres, 12 % de remplissage, sans supports. Le socle s'imprime ouvert vers le haut. Le couvercle, jupe vers le bas : le STL est déjà orienté. La vitre en PETG ou PLA transparent, face lisse du plateau vers le haut. Le socle et le couvercle, n'importe quelle couleur.
+
+Les STL sont `boite/stl/socle.stl`, `boite/stl/couvercle.stl` et `boite/stl/vitre.stl`. Le modèle est `boite/boite.scad`. Pour le voir : `partie` sur `ensemble`, puis F5.
+
 ## Première mise en route
 
 1. Alimenter la carte. Elle cherche un Wi-Fi connu pendant une vingtaine de secondes.
@@ -60,7 +92,7 @@ Le réseau d'installation est ouvert, le temps du réglage seulement.
 
 Dans Réglages : fuseau, sens de rotation, inversion, clignotement pour reconnaître la lampe, retour à l'exemple, changement de Wi-Fi, effacement.
 
-Pour aligner l'anneau, ouvrir Réglages : une seule LED s'allume. Les boutons − et + la déplacent. La mettre en haut de l'objet. Le cran 0 est le sommet, le remplissage part de là dans le sens horaire.
+Pour aligner l'anneau, ouvrir Réglages : une seule LED s'allume. Les boutons − et + la déplacent. La mettre sous le triangle, à l'avant du palet. Le remplissage part de là dans le sens horaire.
 
 ## Effacer
 

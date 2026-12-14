@@ -26,15 +26,15 @@ check(Wake.scheduleError(periods) === "", "default schedule error");
 
 const night = Wake.frame({ periods, rotation: 0, reversed: false, nowMs: Wake.at(22, 32), count: 24 });
 check(night.period.name === "Nuit", "22:32 is Nuit");
-check(night.colors[5] === "#0C0618", "night led 5 " + night.colors[5]);
-check(night.colors[6] === "#010002", "night partial " + night.colors[6]);
+check(night.colors[5] === "#010102", "night led 5 " + night.colors[5]);
+check(night.colors[6] === "#000000", "night partial " + night.colors[6]);
 check(night.colors[7] === "#000000", "night led 7 off");
 check(Wake.formatClock(Wake.at(22, 32)) === "22:32", "clock label");
 
 const wake = Wake.frame({ periods, rotation: 0, reversed: false, nowMs: Wake.at(6, 30), count: 24 });
 check(wake.period.name === "Réveil", "06:30 is Réveil");
 check(Math.abs(wake.progress - 0.5) < 1e-9, "wake progress");
-check(wake.colors[0] === "#FF3B30" && wake.colors[11] === "#FF3B30" && wake.colors[12] === "#000000", "12 red leds");
+check(wake.colors[0] === "#FF0000" && wake.colors[11] === "#FF0000" && wake.colors[12] === "#000000", "12 red leds");
 
 const lever = Wake.frame({ periods, rotation: 0, reversed: false, nowMs: Wake.at(7, 15), count: 24 });
 check(lever.period.name === "Lever" && Math.abs(lever.progress - 0.5) < 1e-9, "07:15 Lever");
@@ -66,9 +66,12 @@ for (let rotation = 0; rotation < 24; rotation++) {
   }
 }
 
-check(Wake.scaleChannel(124, 10, 1000) === 12, "violet red channel");
-check(Wake.scaleChannel(58, 10, 1000) === 6, "violet green channel");
-check(Wake.scaleChannel(237, 10, 1000) === 24, "violet blue channel");
+check(Wake.brightnessDuty(10) === 1 && Wake.brightnessDuty(40) === 16, "duty curve");
+check(Wake.scaleChannel(124, 10, 1000) === 1, "violet red channel");
+check(Wake.scaleChannel(58, 10, 1000) === 1, "violet green channel");
+check(Wake.scaleChannel(237, 10, 1000) === 2, "violet blue channel");
+check(Wake.scaleChannel(255, 1, 1000) === 1 && Wake.scaleChannel(255, 7, 1000) === 1, "below 8 still glows");
+check(Wake.scaleChannel(255, 0, 1000) === 0 && Wake.scaleChannel(255, 1, 80) === 0, "off stays off");
 check(Wake.levelThousandths(9120000, 36000000, 24)[6] === 80, "partial thousandths");
 
 const levels = Wake.levelThousandths(18000000, 36000000, 24);

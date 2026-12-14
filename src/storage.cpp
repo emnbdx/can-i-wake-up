@@ -40,9 +40,9 @@ static void setDefaults() {
   };
   const Seed seeds[] = {
       {"Nuit", "20:00", "06:00", "#7C3AED", 10},
-      {"Réveil", "06:00", "07:00", "#FF3B30", 100},
-      {"Lever", "07:00", "07:30", "#FF9500", 100},
-      {"Debout", "07:30", "08:00", "#30D158", 100},
+      {"Réveil", "06:00", "07:00", "#FF0000", 100},
+      {"Lever", "07:00", "07:30", "#FF8000", 100},
+      {"Debout", "07:30", "08:00", "#00FF00", 100},
   };
   gSettings.periodCount = (int)(sizeof(seeds) / sizeof(seeds[0]));
   for (int i = 0; i < gSettings.periodCount; i++) {
