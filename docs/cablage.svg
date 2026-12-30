@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" role="img" aria-label="Schéma : accu 18650 sur le bq25185, sortie LOAD vers le Mini560 et l'anneau, 3,3 V vers l'ESP, D5 vers DIN à travers 330 ohms, 1000 µF aux bornes de l'anneau.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" role="img" aria-label="Schéma : accu 18650 sur le bq25185, LOAD + coupé par le poussoir vers le Mini560 et l'anneau, 3,3 V vers l'ESP, D5 vers DIN à travers 330 ohms, 1000 µF aux bornes de l'anneau.">
   <rect width="1100" height="520" fill="#141210"/>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -54,7 +54,12 @@
 
   <!-- plus -->
   <path d="M 184 196 H 236" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
-  <path d="M 450 164 H 520 V 64 H 600" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <path d="M 450 164 H 468" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <path d="M 500 164 H 520 V 64 H 600" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <circle cx="470" cy="164" r="2.6" fill="#e7b15a"/>
+  <circle cx="498" cy="164" r="2.6" fill="#e7b15a"/>
+  <path d="M 470 164 L 496 152" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
+  <text x="484" y="144" text-anchor="middle" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">poussoir</text>
   <path d="M 520 164 H 960" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
   <path d="M 760 152 V 220 H 680 V 248" fill="none" stroke="#e7b15a" stroke-width="1.5"/>
   <text x="768" y="208" fill="#e7b15a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">3,3 V</text>

@@ -18,6 +18,7 @@
 
 static ESP8266WebServer server(80);
 static char gJson[3584];
+static void sendIndex();
 
 static const char FALLBACK_INDEX[] PROGMEM = R"HTML(
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -199,7 +200,10 @@ static void handleState() {
   makeHostname(gSettings.name, host, sizeof(host));
   doc["hostname"] = host;
   doc["version"] = kFirmwareVersion;
-  if (gMode == RunMode::Clock) {
+  doc["standalone"] = gSettings.standalone;
+  doc["apOpen"] = apIsOpen();
+  doc["apLeft"] = apSecondsLeft();
+  if (gMode == RunMode::Clock && !gSettings.standalone) {
     doc["ip"] = WiFi.localIP().toString();
     doc["ssid"] = WiFi.SSID();
     doc["rssi"] = WiFi.RSSI();
@@ -380,6 +384,10 @@ static void handleConnect() {
     sendError(400, "Impossible de rejoindre ce réseau. Vérifie le mot de passe.");
     return;
   }
+  if (!setStandalone(false)) {
+    sendError(500, "Enregistrement impossible.");
+    return;
+  }
   char host[33];
   makeHostname(gSettings.name, host, sizeof(host));
   JsonDocument res;
@@ -390,6 +398,49 @@ static void handleConnect() {
   serializeJson(res, buf, sizeof(buf));
   sendJson(200, buf, true);
   finishRestart();
+}
+
+static void handleStandalone() {
+  String body = readBody();
+  JsonDocument doc;
+  if (deserializeJson(doc, body)) {
+    sendError(400, "Réglage illisible.");
+    return;
+  }
+  const char* name = doc["name"] | "";
+  const char* tz = doc["tz"] | "";
+  if (!name[0]) name = gSettings.name;
+  if (!tz[0]) tz = gSettings.tz;
+  const char* error = setIdentity(name, tz);
+  if (error) {
+    sendError(400, error);
+    return;
+  }
+  if (!setStandalone(true)) {
+    sendError(500, "Enregistrement impossible.");
+    return;
+  }
+  sendJson(200, "{\"ok\":true}", true);
+  finishRestart();
+}
+
+static void handleTime() {
+  if (!gSettings.standalone) {
+    sendError(400, "L'heure vient du réseau.");
+    return;
+  }
+  String body = readBody();
+  JsonDocument doc;
+  if (deserializeJson(doc, body) || doc["epoch"].isNull()) {
+    sendError(400, "Heure invalide.");
+    return;
+  }
+  long epoch = doc["epoch"].as<long>();
+  if (!setClockEpoch(epoch)) {
+    sendError(400, "Heure invalide.");
+    return;
+  }
+  sendJson(200, "{\"ok\":true}", false);
 }
 
 static void sendPortal() {
@@ -403,6 +454,10 @@ static void sendIndex() {
 static void handleNotFound() {
   if (gMode == RunMode::Portal) {
     sendPortal();
+    return;
+  }
+  if (gSettings.standalone && apIsOpen()) {
+    sendIndex();
     return;
   }
   server.send(404, "application/json", "{\"ok\":false,\"error\":\"Introuvable.\"}");
@@ -427,6 +482,7 @@ void startPortalServer() {
   server.on("/redirect", HTTP_GET, sendPortal);
   server.on("/api/scan", HTTP_GET, handleScan);
   server.on("/api/connect", HTTP_POST, handleConnect);
+  server.on("/api/standalone", HTTP_POST, handleStandalone);
   registerShared();
   server.begin();
 }
@@ -434,11 +490,19 @@ void startPortalServer() {
 void startClockServer() {
   server.on("/", HTTP_GET, sendIndex);
   server.on("/index.html", HTTP_GET, sendIndex);
+  server.on("/generate_204", HTTP_GET, sendIndex);
+  server.on("/gen_204", HTTP_GET, sendIndex);
+  server.on("/hotspot-detect.html", HTTP_GET, sendIndex);
+  server.on("/library/test/success.html", HTTP_GET, sendIndex);
+  server.on("/connecttest.txt", HTTP_GET, sendIndex);
+  server.on("/ncsi.txt", HTTP_GET, sendIndex);
+  server.on("/fwlink", HTTP_GET, sendIndex);
   server.on("/engine.js", HTTP_GET, []() { sendFile("/engine.js", "application/javascript", nullptr); });
   server.on("/api/state", HTTP_GET, handleState);
   server.on("/api/schedule", HTTP_GET, []() { sendConfig(false); });
   server.on("/api/schedule", HTTP_POST, handleSchedulePost);
   server.on("/api/settings", HTTP_POST, handleSettingsPost);
+  server.on("/api/time", HTTP_POST, handleTime);
   server.on("/api/identify", HTTP_POST, handleIdentify);
   server.on("/api/debug", HTTP_POST, handleDebug);
   server.on("/api/portal", HTTP_POST, handlePortalSwitch);

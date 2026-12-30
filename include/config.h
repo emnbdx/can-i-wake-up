@@ -32,6 +32,12 @@
 #define OTA_PASSWORD "caniwakeup"
 #endif
 
+// Mode sans réseau : le hotspot de réglage reste ouvert ce temps après le démarrage.
+// S'il y a encore un téléphone connecté, il reste ouvert jusqu'à son départ.
+#ifndef AP_WINDOW_MS
+#define AP_WINDOW_MS 60000
+#endif
+
 constexpr int kMaxPeriods = 12;
 constexpr int kMaxNameBytes = 49;
 constexpr int kMaxTzBytes = 40;

@@ -86,11 +86,13 @@
         <select id="tz"></select>
       </label>
       <button type="button" class="go" id="go">Connecter la lampe</button>
+      <button type="button" class="ghost" id="offline" style="width:100%;margin-top:10px">Utiliser sans réseau</button>
       <p class="msg" id="msg" role="status"></p>
+      <p>Sans réseau, ce téléphone donne l'heure. Le réseau de la lampe s'ouvre une minute à chaque démarrage, puis se ferme.</p>
     </div>
     <div class="ok" id="done" hidden>
-      <h2>C'est en ligne.</h2>
-      <p>La lampe redémarre. Ferme cette page, rejoins le Wi-Fi de la maison, puis ouvre :</p>
+      <h2 id="doneTitle">C'est en ligne.</h2>
+      <p id="doneText">La lampe redémarre. Ferme cette page, rejoins le Wi-Fi de la maison, puis ouvre :</p>
       <p><a id="link" href=""></a></p>
       <p id="alt"></p>
     </div>
@@ -206,6 +208,36 @@
       } catch (error) {
         go.disabled = false;
         msg.textContent = error.message || "La page a perdu la lampe. Si elle a redémarré, rejoins le Wi-Fi de la maison.";
+      }
+    });
+
+    document.getElementById("offline").addEventListener("click", async function () {
+      const offline = document.getElementById("offline");
+      msg.textContent = "";
+      offline.disabled = true;
+      go.disabled = true;
+      msg.textContent = "La lampe passe sans réseau.";
+      try {
+        const res = await fetch("/api/standalone", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: nameInput.value.trim() || "Can I Wake Up",
+            tz: tz.value || "Europe/Paris",
+          }),
+        });
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.error || "Impossible.");
+        document.getElementById("setup").hidden = true;
+        document.getElementById("done").hidden = false;
+        document.getElementById("doneTitle").textContent = "Sans réseau.";
+        document.getElementById("doneText").textContent = "La lampe redémarre. Rejoins son réseau dans la minute : cette page lui donne l'heure du téléphone.";
+        document.getElementById("link").hidden = true;
+        document.getElementById("alt").textContent = "Ensuite le réseau se ferme. Pour régler à nouveau, coupe la lampe et rallume-la.";
+      } catch (error) {
+        offline.disabled = false;
+        go.disabled = false;
+        msg.textContent = error.message || "La page a perdu la lampe.";
       }
     });
 

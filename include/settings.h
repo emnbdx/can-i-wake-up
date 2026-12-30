@@ -19,6 +19,7 @@ struct Settings {
   char tz[kMaxTzBytes];
   int rotation;
   bool reversed;
+  bool standalone;
   int periodCount;
   Period periods[kMaxPeriods];
 };

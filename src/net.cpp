@@ -7,6 +7,7 @@
 #include <ESP8266mDNS.h>
 #include <LittleFS.h>
 #include <string.h>
+#include <sys/time.h>
 #include <time.h>
 #include <user_interface.h>
 
@@ -23,6 +24,8 @@ char gHostname[33] = "caniwakeup";
 
 static DNSServer gDns;
 static bool gDnsOn = false;
+static bool gApOpen = false;
+static uint32_t gApStarted = 0;
 
 static void refreshHostname() {
   makeHostname(gSettings.name, gHostname, sizeof(gHostname));
@@ -42,6 +45,19 @@ static void startSoftAp() {
   if (gDnsOn) gDns.stop();
   gDns.start(53, "*", ip);
   gDnsOn = true;
+  gApOpen = true;
+  gApStarted = millis();
+}
+
+static void closeAp() {
+  if (gDnsOn) {
+    gDns.stop();
+    gDnsOn = false;
+  }
+  WiFi.softAPdisconnect(true);
+  WiFi.mode(WIFI_OFF);
+  gApOpen = false;
+  Serial.println("Hotspot fermé");
 }
 
 static bool connectSta() {
@@ -104,11 +120,46 @@ static void startPortal() {
   }
 }
 
+static void startStandalone() {
+  gMode = RunMode::Clock;
+  forgetWifi();
+  applyTz();
+  startSoftAp();
+  startClockServer();
+  Serial.printf("Sans réseau. Hotspot %s  http://192.168.4.1\n", gApSsid);
+  Serial.println("Le hotspot se ferme après 1 min, ou quand le téléphone part.");
+  if (!LittleFS.exists("/index.html") || !LittleFS.exists("/engine.js")) {
+    Serial.println("Interface absente. Lance : pio run -t uploadfs");
+  }
+}
+
 void applyTz() {
   const TzEntry* tz = findTz(gSettings.tz);
   if (!tz) tz = findTz("Europe/Paris");
   if (!tz) return;
+  if (gSettings.standalone) {
+    setenv("TZ", tz->posix, 1);
+    tzset();
+    return;
+  }
   configTzTime(tz->posix, "pool.ntp.org", "time.google.com", "time.cloudflare.com");
+}
+
+bool setClockEpoch(long epoch) {
+  if (epoch < 1600000000L) return false;
+  timeval tv;
+  tv.tv_sec = epoch;
+  tv.tv_usec = 0;
+  return settimeofday(&tv, nullptr) == 0;
+}
+
+bool apIsOpen() { return gApOpen; }
+
+int apSecondsLeft() {
+  if (!gApOpen) return 0;
+  uint32_t elapsed = millis() - gApStarted;
+  if (elapsed >= AP_WINDOW_MS) return 0;
+  return (int)((AP_WINDOW_MS - elapsed + 999) / 1000);
 }
 
 bool tryJoin(const char* ssid, const char* pass, char* ip, size_t ipLen) {
@@ -142,6 +193,15 @@ bool armPortal() {
   return true;
 }
 
+void forgetWifi() {
+  WiFi.persistent(false);
+  WiFi.disconnect(true);
+  struct station_config conf;
+  memset(&conf, 0, sizeof(conf));
+  wifi_station_set_config(&conf);
+  WiFi.persistent(true);
+}
+
 void factoryReset() {
   Serial.println("Effacement");
   ledsFill(170, 18, 18);
@@ -165,6 +225,10 @@ void netSetup() {
     force = true;
     LittleFS.remove("/force_portal");
   }
+  if (!force && gSettings.standalone) {
+    startStandalone();
+    return;
+  }
   bool online = false;
   if (!force) online = connectSta();
   if (online) startClock();
@@ -172,11 +236,14 @@ void netSetup() {
 }
 
 void netLoop() {
-  if (gMode == RunMode::Portal) {
-    gDns.processNextRequest();
-  } else {
+  if (gApOpen) gDns.processNextRequest();
+  if (gMode == RunMode::Clock && !gSettings.standalone) {
     ArduinoOTA.handle();
     MDNS.update();
+  }
+  if (gSettings.standalone && gApOpen && millis() - gApStarted >= AP_WINDOW_MS &&
+      WiFi.softAPgetStationNum() == 0) {
+    closeAp();
   }
   static uint32_t lastLog = 0;
   if (millis() - lastLog < 15000) return;
@@ -186,6 +253,11 @@ void netLoop() {
     return;
   }
   bool synced = time(nullptr) > 1600000000;
+  if (gSettings.standalone) {
+    Serial.printf("Sans réseau  hotspot %s  heap %lu  heure %s\n", gApOpen ? "ouvert" : "fermé",
+                  (unsigned long)ESP.getFreeHeap(), synced ? "ok" : "attente");
+    return;
+  }
   Serial.printf("IP %s  rssi %d  heap %lu  heure %s\n", WiFi.localIP().toString().c_str(), WiFi.RSSI(),
                 (unsigned long)ESP.getFreeHeap(), synced ? "ok" : "attente");
 }

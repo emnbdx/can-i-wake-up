@@ -29,6 +29,7 @@ static void setDefaults() {
   copyCStr(gSettings.tz, sizeof(gSettings.tz), "Europe/Paris");
   gSettings.rotation = 0;
   gSettings.reversed = false;
+  gSettings.standalone = false;
 
   // KEEP IN SYNC with Wake.defaultPeriods() in data/engine.js.
   struct Seed {
@@ -130,6 +131,7 @@ void configToJson(JsonDocument& doc) {
   doc["tz"] = gSettings.tz;
   doc["rotation"] = gSettings.rotation;
   doc["reversed"] = gSettings.reversed;
+  doc["standalone"] = gSettings.standalone;
   JsonArray arr = doc["periods"].to<JsonArray>();
   for (int i = 0; i < gSettings.periodCount; i++) {
     const Period& period = gSettings.periods[i];
@@ -202,6 +204,7 @@ void loadSettings() {
     if (rotation >= 0 && rotation < LED_COUNT) next.rotation = rotation;
   }
   if (!doc["reversed"].isNull()) next.reversed = doc["reversed"].as<bool>();
+  if (!doc["standalone"].isNull()) next.standalone = doc["standalone"].as<bool>();
   if (!doc["periods"].isNull()) {
     if (!doc["periods"].is<JsonArray>()) {
       Serial.println("Plages invalides, réglages d'usine en mémoire");
@@ -294,4 +297,9 @@ const char* setIdentity(const char* name, const char* tz) {
   copyCStr(gSettings.tz, sizeof(gSettings.tz), tz);
   if (!saveSettings()) return "Enregistrement impossible.";
   return nullptr;
+}
+
+bool setStandalone(bool on) {
+  gSettings.standalone = on;
+  return saveSettings();
 }

@@ -211,6 +211,7 @@
       <button type="button" id="restore">Revenir à l'exemple</button>
       <button type="button" id="wifi">Changer de Wi-Fi</button>
       <p class="muted" id="wifiConfirm" hidden>La lampe ouvrira <span id="apName"></span>. <button type="button" id="wifiGo">Continuer</button></p>
+      <p class="muted" id="standaloneNote" hidden>Sans réseau, le téléphone donne l'heure. Le réseau de la lampe s'ouvre une minute au démarrage.</p>
       <button type="button" class="danger" id="factory">Tout effacer</button>
       <p class="muted" id="factoryConfirm" hidden>Le Wi-Fi et les moments seront effacés. <button type="button" id="factoryGo">Oui, effacer</button></p>
       <p class="muted">On peut aussi garder le bouton FLASH appuyé 5 secondes pendant que la lampe tourne. Pas au moment de la brancher.</p>
@@ -460,7 +461,7 @@
         setText(clock, "--");
         setText(periodName, "Quelle heure ?");
         periodName.style.color = "";
-        setText(sub, "La lampe cherche l'heure sur le Wi-Fi.");
+        setText(sub, state && state.standalone ? "Cette page donne l'heure du téléphone." : "La lampe cherche l'heure sur le Wi-Fi.");
         document.getElementById("theme").setAttribute("content", "#0c0a12");
         return;
       }
@@ -719,6 +720,7 @@
         rotation: data.rotation || 0,
         reversed: !!data.reversed,
         hostname: data.hostname || "caniwakeup",
+        standalone: !!data.standalone,
       };
       periods = (data.periods || []).map(makePeriod);
       savedSig = signature(periods);
@@ -730,6 +732,24 @@
       }
     }
 
+    async function syncPhoneTime() {
+      if (DEMO || !settings || !settings.standalone) return;
+      await api("/api/time", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ epoch: Math.floor(Date.now() / 1000) }),
+      });
+    }
+
+    function paintStandaloneBanner() {
+      const banner = document.getElementById("banner");
+      if (DEMO || !state || !state.standalone || !state.apOpen) return;
+      banner.hidden = false;
+      banner.textContent = state.apLeft > 0
+        ? "Réseau de la lampe encore " + state.apLeft + " s. L'heure vient de ce téléphone."
+        : "Réseau de la lampe ouvert tant que tu es connecté.";
+    }
+
     async function poll() {
       try {
         state = await api("/api/state");
@@ -738,7 +758,10 @@
             ms: state.minutes * 60000 + state.seconds * 1000 + (state.ms || 0),
             at: performance.now(),
           };
+        } else if (settings && settings.standalone) {
+          syncPhoneTime().catch(function () {});
         }
+        paintStandaloneBanner();
       } catch (error) {
         const banner = document.getElementById("banner");
         banner.hidden = false;
@@ -805,6 +828,8 @@
       document.getElementById("reversed").checked = settings.reversed;
       setText(document.getElementById("rotVal"), "Cran " + settings.rotation);
       setText(document.getElementById("apName"), (meta && meta.ap) || "CanIWakeUp");
+      document.getElementById("wifi").textContent = settings.standalone ? "Relier au Wi-Fi de la maison" : "Changer de Wi-Fi";
+      document.getElementById("standaloneNote").hidden = !settings.standalone;
     }
 
     async function patchSettings(partial) {
@@ -1120,6 +1145,7 @@
         const pair = await Promise.all([api("/api/meta"), api("/api/schedule")]);
         meta = pair[0];
         applyConfig(pair[1]);
+        await syncPhoneTime();
         await poll();
         renderList();
         fillSettingsForm();
